@@ -395,7 +395,7 @@ export default function CrowdStory({ onCta }) {
     <section
       ref={root}
       aria-label="Most applicants never reach a human reader"
-      className="relative z-10 h-screen w-full max-w-full overflow-hidden bg-[#000000] text-[#FFFFFF] border-t border-[#262626] select-none"
+      className="relative z-10 h-screen w-full max-w-full overflow-hidden bg-[#050505] text-[#F5F5F2] border-t border-[#232323] select-none"
     >
       {/* Walking Crowd Canvas: spans full width and 85vh height */}
       <div className="absolute inset-x-0 bottom-0 h-[82vh] sm:h-[86vh] w-full overflow-hidden pointer-events-none">
@@ -403,10 +403,9 @@ export default function CrowdStory({ onCta }) {
 
         {/* ATS Scan Line (Animates down on scroll) */}
         <div className="scan-wrap pointer-events-none absolute inset-x-0 will-change-transform z-15">
-          {/* Laser scan line */}
-          <div className="relative h-[2px] w-full bg-[#FFFFFF] flex items-center justify-end px-3 sm:px-8">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[4px] text-[10px] font-medium tracking-normal text-[#FFFFFF] bg-[#0C0C0C] border border-[#404040] -translate-y-3.5 sm:-translate-y-4 select-none">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FFFFFF] animate-ping" />
+          {/* 1px green scan line, no glow */}
+          <div className="relative h-[1px] w-full bg-[#3DBB84] flex items-center justify-end px-3 sm:px-8">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-[4px] text-[11px] font-medium text-[#050505] bg-[#F5F5F2] -translate-y-4 select-none">
               ATS scanner active
             </span>
           </div>
@@ -418,44 +417,29 @@ export default function CrowdStory({ onCta }) {
         <div className="relative w-full max-w-xl sm:max-w-2xl min-h-[160px] sm:min-h-[175px] flex items-center justify-center">
 
           {/* Beat 1 */}
-          <div className="beat beat-1 absolute inset-0 flex flex-col items-center justify-center text-center bg-[#0C0C0C] border border-[#262626] rounded-[4px] px-6 py-5">
-            <span className="eyebrow text-[#A3A3A3] bg-[#161616] border border-[#262626] px-2.5 py-0.5 rounded-[4px] mb-2">
-              The applicant pool
-            </span>
-            <h3 className="text-xl sm:text-2xl md:text-[32px] font-semibold tracking-[-0.03em] text-[#FFFFFF] leading-tight">
+          <div className="beat beat-1 absolute inset-0 flex flex-col items-start justify-center text-left bg-[#101010] border border-[#232323] rounded-[4px] px-6 py-5">
+            <h3 className="text-xl sm:text-2xl md:text-[32px] font-semibold tracking-[-0.03em] text-[#F5F5F2] leading-tight">
               Every opening gets hundreds of applications.
             </h3>
-            <p className="text-[17px] text-[#A3A3A3] mt-1.5 font-normal leading-[1.6] max-w-[60ch]">
-              A massive sea of candidates compete for every single position.
-            </p>
           </div>
 
           {/* Beat 2 */}
-          <div className="beat beat-2 absolute inset-0 flex flex-col items-center justify-center text-center bg-[#0C0C0C] border border-[#262626] rounded-[4px] px-6 py-5">
-            <span className="eyebrow text-[#A3A3A3] bg-[#161616] border border-[#262626] px-2.5 py-0.5 rounded-[4px] mb-2">
-              Automated filtering
-            </span>
-            <h3 className="text-xl sm:text-2xl md:text-[32px] font-semibold tracking-[-0.03em] text-[#FFFFFF] leading-tight">
-              Most are filtered out before a human reads a word.
+          <div className="beat beat-2 absolute inset-0 flex flex-col items-start justify-center text-left bg-[#101010] border border-[#232323] rounded-[4px] px-6 py-5">
+            <h3 className="text-xl sm:text-2xl md:text-[32px] font-semibold tracking-[-0.03em] text-[#F5F5F2] leading-tight">
+              Software may screen your resume before a person reads it.
             </h3>
-            <p className="text-[17px] text-[#A3A3A3] mt-1.5 font-normal leading-[1.6] max-w-[60ch]">
-              75% of resumes are rejected by ATS algorithms before reaching a recruiter.
-            </p>
           </div>
 
           {/* Beat 3 */}
-          <div className="beat beat-3 absolute inset-0 flex flex-col items-center justify-center text-center bg-[#0C0C0C] border border-[#262626] rounded-[4px] px-6 py-5">
-            <span className="eyebrow text-[#A3A3A3] bg-[#161616] border border-[#262626] px-2.5 py-0.5 rounded-[4px] mb-1.5">
-              The solution
-            </span>
-            <h3 className="text-xl sm:text-2xl md:text-[32px] font-semibold tracking-[-0.03em] text-[#FFFFFF] leading-tight">
+          <div className="beat beat-3 absolute inset-0 flex flex-col items-start justify-center text-left bg-[#101010] border border-[#232323] rounded-[4px] px-6 py-5">
+            <h3 className="text-xl sm:text-2xl md:text-[32px] font-semibold tracking-[-0.03em] text-[#F5F5F2] leading-tight">
               Be one of the few who get shortlisted.
             </h3>
             {onCta && (
               <button
                 type="button"
                 onClick={onCta}
-                className="pointer-events-auto mt-3.5 inline-flex items-center justify-center px-6 py-2.5 text-sm font-semibold text-[#000000] bg-[#FFFFFF] hover:bg-[#D4D4D4] rounded-full transition-colors cursor-pointer"
+                className="pointer-events-auto mt-4 btn-primary px-6 py-2.5 text-sm font-semibold cursor-pointer"
               >
                 Analyze my resume
               </button>
@@ -464,22 +448,10 @@ export default function CrowdStory({ onCta }) {
 
         </div>
 
-        {/* Floating Scroll Indicator directly below the card */}
-        <div className="scroll-hint pointer-events-none mt-4 sm:mt-5 flex items-center gap-2.5 px-4 py-2 rounded-[4px] bg-[#0C0C0C] border border-[#262626] text-xs font-medium text-[#FFFFFF]">
-          <div className="w-3.5 h-5 rounded-[4px] border border-[#404040] flex items-start justify-center p-0.5">
-            <div className="w-1 h-1.5 rounded-full bg-[#FFFFFF] animate-bounce" />
-          </div>
-          <span className="text-[#A3A3A3]">Scroll down to continue</span>
-          <span className="text-[#FFFFFF] font-semibold animate-bounce text-sm">↓</span>
-        </div>
-      </div>
-
-      {/* Bottom subtle indicator across the walking crowd */}
-      <div className="scroll-hint pointer-events-none absolute bottom-6 inset-x-0 z-20 flex justify-center px-6">
-        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-[4px] bg-[#0C0C0C] border border-[#262626] text-xs text-[#A3A3A3]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FFFFFF] animate-ping" />
-          <span>Scroll to explore the applicant story</span>
-          <span className="text-[#FFFFFF] font-semibold animate-bounce text-sm">↓</span>
+        {/* Single Scroll Hint */}
+        <div className="scroll-hint pointer-events-none mt-4 sm:mt-5 flex items-center gap-2 px-3.5 py-1.5 rounded-[4px] bg-[#101010] border border-[#232323] text-xs font-medium text-[#9A9A96]">
+          <span>Scroll to continue</span>
+          <span className="text-[#F5F5F2]" aria-hidden="true">↓</span>
         </div>
       </div>
     </section>

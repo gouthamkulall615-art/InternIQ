@@ -18,13 +18,25 @@ export default function VideoHero({ onCta }) {
   const { isAuthenticated } = useAuth();
   const footerRef = useRef(null);
   const [counts, setCounts] = useState(() =>
-    STATS_DATA.map((s) => (s.isStatic ? s.value : '0'))
+    STATS_DATA.map((s) => {
+      if (s.isStatic) return s.value;
+      if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return `${s.target.toFixed(s.decimals)}${s.suffix}`;
+      }
+      return '0';
+    })
   );
   const hasAnimatedRef = useRef(false);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      hasAnimatedRef.current = true;
+      setCounts(STATS_DATA.map((s) => (s.isStatic ? s.value : `${s.target.toFixed(s.decimals)}${s.suffix}`)));
+      return undefined;
+    }
+
     const el = footerRef.current;
-    if (!el) return;
+    if (!el) return undefined;
 
     function runCounters() {
       if (hasAnimatedRef.current) return;

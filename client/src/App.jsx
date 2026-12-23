@@ -362,11 +362,11 @@ function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full max-w-full overflow-x-hidden bg-[var(--bg)] text-[var(--text)] transition-colors duration-200">
+    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-[var(--bg)] text-[var(--text)] transition-colors duration-200">
       {showAsciiBackground && <AsciiBackground isFixed={true} />}
       <Navbar />
       <UpdatePrompt />
-      <div className="relative z-10 w-full max-w-full overflow-x-hidden">
+      <div className="relative z-10 w-full max-w-full overflow-x-clip">
         <Routes>
           {/* Landing page at root / and explicit /landing */}
           <Route path="/" element={<Landing />} />

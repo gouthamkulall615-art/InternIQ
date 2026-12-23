@@ -1,0 +1,100 @@
+/* FinalCta.css — Full-screen neutral black CTA with off-white resume sheet & Shortlisted tray */
+
+.final-cta-section {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - 64px);
+  background: #050505;
+  color: #F5F5F2;
+  border-top: 1px solid #232323;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+}
+
+.final-cta-inner {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+  align-items: center;
+  gap: 48px;
+  box-sizing: border-box;
+}
+
+.final-cta-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.final-cta-headline {
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+  font-size: clamp(48px, 9vw, 128px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: #F5F5F2;
+  margin: 0;
+}
+
+.final-cta-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+}
+
+.final-cta-svg {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  display: block;
+}
+
+/* Rising resume sheet animation (runs once when entering view) */
+.final-cta-sheet {
+  transform: translateY(115px);
+  opacity: 0;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease;
+}
+
+.final-cta-section.is-in-view .final-cta-sheet {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+@media (max-width: 959px) {
+  .final-cta-section {
+    min-height: auto;
+  }
+
+  .final-cta-inner {
+    grid-template-columns: 1fr;
+    gap: 56px;
+    padding: 80px 24px;
+  }
+
+  .final-cta-art {
+    justify-content: flex-start;
+  }
+
+  .final-cta-svg {
+    max-width: 260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .final-cta-sheet {
+    transform: translateY(0) !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+}

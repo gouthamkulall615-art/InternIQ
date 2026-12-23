@@ -71,8 +71,8 @@ const VERT = /* glsl */ `
 
 const FRAG = /* glsl */ `
   uniform sampler2D uMap;
-  uniform float uScroll, uRepeat, uShine, uTime;
-  uniform vec3 uColor, uInk;
+  uniform float uScroll, uRepeat;
+  uniform vec3 uColor, uBackColor, uInk, uEdgeColor;
   varying vec2 vUv;
   varying vec3 vN;
   varying vec3 vPos;
@@ -82,39 +82,21 @@ const FRAG = /* glsl */ `
     vec3 N = normalize(vN);
     if (!front) N = -N;
 
-    vec3 V  = normalize(cameraPosition - vPos);
     vec3 L1 = normalize(vec3(-0.5, 0.9, 0.7));
     vec3 L2 = normalize(vec3(0.8, -0.2, 0.5));
 
-    float diff = 0.42 + 0.58 * max(dot(N, L1), 0.0) + 0.18 * max(dot(N, L2), 0.0);
-
-    // satin: tight highlight plus a broad soft sheen and a fresnel edge glow
-    vec3  H     = normalize(L1 + V);
-    float nh    = max(dot(N, H), 0.0);
-    float spec  = pow(nh, 48.0);
-    float broad = pow(nh, 8.0) * 0.25;
-    float fres  = pow(1.0 - max(dot(N, V), 0.0), 3.0);
-
-    // a bright band that travels along the ribbon
-    float p    = fract(uTime * 0.05);
-    float d    = (vUv.x - (p * 1.4 - 0.2)) * 9.0;
-    float band = exp(-d * d);
+    // Matte shading: soft gray falloff on folds, no sheen, highlight band, or glow
+    float diff = 0.58 + 0.34 * max(dot(N, L1), 0.0) + 0.08 * max(dot(N, L2), 0.0);
 
     // printed text, front face only
     float ink = front ? texture2D(uMap, vec2(vUv.x * uRepeat + uScroll, vUv.y)).a : 0.0;
 
-    vec3 satin = uColor * diff;
-    vec3 col = mix(satin, uInk * (0.55 + 0.45 * diff), ink);
+    vec3 base = front ? uColor : uBackColor;
+    vec3 col = mix(base * diff, uInk, ink);
 
-    float shine = (spec * 0.9 + broad + band * 0.35) * uShine * (1.0 - ink * 0.65);
-    vec3 highlight = vec3(1.0);
-    vec3 rimTint = vec3(0.64);
-    col += highlight * shine + mix(uColor, rimTint, 0.30) * fres * 0.25;
-
-    // slightly darker selvedge along both edges
-    float edge = smoothstep(0.0, 0.04, vUv.y) * smoothstep(1.0, 0.96, vUv.y);
-    col *= 0.8 + 0.2 * edge;
-    if (!front) col *= 0.82;
+    // thin solid green edge along top and bottom borders
+    float edge = max(1.0 - smoothstep(0.022, 0.032, vUv.y), smoothstep(0.968, 0.978, vUv.y));
+    col = mix(col, uEdgeColor, edge);
 
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
@@ -123,14 +105,21 @@ const FRAG = /* glsl */ `
 
 // Draw the phrase once on a canvas sized to the phrase, so tiling is seamless.
 function makeTextTexture(text, fontFamily) {
-  const H = 320;
-  const size = H * 0.4;
-  const font = `800 ${size}px ${fontFamily}`;
+  const MAX_TEX_W = 4096;
+  const H = 256;
+  let size = H * 0.4;
   const probe = document.createElement("canvas").getContext("2d");
-  probe.font = font;
+  probe.font = `800 ${size}px ${fontFamily}`;
   if ("letterSpacing" in probe) probe.letterSpacing = `${size * 0.06}px`;
-  const textW = probe.measureText(text).width;
-  const W = Math.min(4096, Math.ceil(textW + size * 1.2));
+  let rawW = probe.measureText(text).width + size * 1.2;
+  if (rawW > MAX_TEX_W) {
+    size *= MAX_TEX_W / rawW;
+    probe.font = `800 ${size}px ${fontFamily}`;
+    if ("letterSpacing" in probe) probe.letterSpacing = `${size * 0.06}px`;
+    rawW = probe.measureText(text).width + size * 1.2;
+  }
+  const font = `800 ${size}px ${fontFamily}`;
+  const W = Math.min(MAX_TEX_W, Math.ceil(rawW));
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -159,15 +148,17 @@ export default function RibbonMarquee({
     "Get shortlisted",
   ],
   speed = 0.9,                 // world units per second the text travels
-  color = "#161616",           // ribbon colour (monochrome surface-2)
-  ink = "#FFFFFF",             // printed text colour (white)
-  background,
+  color = "#161616",           // front face (black-gray)
+  backColor = "#242424",       // back face (matte dark gray)
+  ink = "#F5F5F2",             // printed text colour (white)
+  edgeColor = "#3DBB84",       // thin green edge
+  background = "#050505",      // base black background
   height = "clamp(280px, 38vw, 460px)",
   fontFamily = "'Geist', system-ui, -apple-system, sans-serif",
   className = "",
 }) {
   const wrap = useRef(null);
-  const label = items.join(". ");
+  const label = items.map((t) => t.toUpperCase()).join(". ") + ".";
 
   useEffect(() => {
     const el = wrap.current;
@@ -175,7 +166,7 @@ export default function RibbonMarquee({
 
     let disposed = false;
     let raf = 0;
-    let visible = true;
+    let visible = false;
     let repeatLen = WIDTH * 4; // world units per text tile, updated when texture is ready
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -202,9 +193,10 @@ export default function RibbonMarquee({
       uMap: { value: blank },
       uScroll: { value: 0 },
       uRepeat: { value: 3 },
-      uShine: { value: 0.55 },
       uColor: { value: new THREE.Color(color) },
+      uBackColor: { value: new THREE.Color(backColor) },
       uInk: { value: new THREE.Color(ink) },
+      uEdgeColor: { value: new THREE.Color(edgeColor) },
     };
 
     const geometry = new THREE.PlaneGeometry(1, 1, 200, 8);
@@ -240,7 +232,7 @@ export default function RibbonMarquee({
         /* fall back to the system font */
       }
       if (disposed) return;
-      const phrase = items.map((t) => t.toUpperCase()).join("   \u00B7   ") + "   \u00B7   ";
+      const phrase = items.map((t) => t.toUpperCase()).join(". ") + ".     ";
       const { tex, aspect } = makeTextTexture(phrase, fontFamily);
       tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
       uniforms.uMap.value = tex;
@@ -300,7 +292,6 @@ export default function RibbonMarquee({
       focus += (focusTarget - focus) * (1 - Math.exp(-dt * 8));
       uniforms.uSpiral.value = spiral;
       uniforms.uFocus.value = focus;
-      uniforms.uShine.value = 0.55 + 0.7 * spiral;
       uniforms.uScroll.value += (dt * speed) / repeatLen;
       renderer.render(scene, camera);
       raf = requestAnimationFrame(tick);
@@ -342,7 +333,7 @@ export default function RibbonMarquee({
       canvas.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items.join("|"), speed, color, ink, fontFamily]);
+  }, [items.join("|"), speed, color, backColor, ink, edgeColor, fontFamily]);
 
   return (
     <div
