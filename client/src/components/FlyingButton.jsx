@@ -612,7 +612,7 @@ const SMOKE = {
   iters: 28
 };
 
-function createEngine({ root, canvas, button, cursor, ramp, props }) {
+function createEngine({ root, canvas, button, cursor, ramp, props, skipClickRef }) {
   const gl = canvas.getContext('webgl2', {
     alpha: true,
     premultipliedAlpha: true,
@@ -1636,7 +1636,13 @@ function createEngine({ root, canvas, button, cursor, ramp, props }) {
     if (s.carry && s.hover) {
       if (s.phase === 'rest' && rampOn()) ride();
       else if (props.current.trigger === 'click' && launch()) s.attached = Boolean(props.current.carryCursor);
-      if (props.current.onClick) props.current.onClick(e);
+      if (props.current.onClick && !props.current.disabled) {
+        if (skipClickRef) skipClickRef.current = true;
+        props.current.onClick(e);
+        setTimeout(() => {
+          if (skipClickRef) skipClickRef.current = false;
+        }, 0);
+      }
     }
   };
 
@@ -1644,6 +1650,10 @@ function createEngine({ root, canvas, button, cursor, ramp, props }) {
     if (s.suppress) {
       s.suppress = false;
       e.stopPropagation();
+      e.preventDefault();
+      return;
+    }
+    if (props.current.disabled) {
       e.preventDefault();
       return;
     }
@@ -1999,6 +2009,8 @@ function createSim(gl) {
 export default function FlyingButton({
   children = 'Take off',
   onClick,
+  type = 'button',
+  disabled = false,
   theme = 'dark',
   size = 'medium',
   radius,
@@ -2027,6 +2039,7 @@ export default function FlyingButton({
   const rampRef = useRef(null);
   const engineRef = useRef(null);
   const propsRef = useRef({});
+  const skipClickRef = useRef(false);
   const light = theme === 'light';
   const dims = SIZES[size] || SIZES.medium;
   const thrust = thrustColor || (light ? '#4f8cff' : '#8ec5ff');
@@ -2056,7 +2069,8 @@ export default function FlyingButton({
     thrustColor: thrust,
     smokeColor: smokeTone,
     theme,
-    onClick
+    onClick,
+    disabled
   };
 
   useEffect(() => {
@@ -2066,7 +2080,8 @@ export default function FlyingButton({
       button: buttonRef.current,
       cursor: cursorRef.current,
       ramp: rampRef.current,
-      props: propsRef
+      props: propsRef,
+      skipClickRef
     });
     engineRef.current = engine;
     return () => {
@@ -2114,9 +2129,18 @@ export default function FlyingButton({
       <canvas ref={canvasRef} className="flying-button__smoke" aria-hidden="true" />
       <button
         ref={buttonRef}
-        type="button"
+        type={type}
+        disabled={disabled}
         className="flying-button__craft"
-        onClick={e => propsRef.current.onClick && propsRef.current.onClick(e)}
+        onClick={e => {
+          if (skipClickRef.current) {
+            skipClickRef.current = false;
+            return;
+          }
+          if (!propsRef.current.disabled && propsRef.current.onClick) {
+            propsRef.current.onClick(e);
+          }
+        }}
       >
         <span className="flying-button__face" aria-hidden="true" />
         <span className="flying-button__label">{children}</span>

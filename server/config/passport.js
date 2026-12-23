@@ -16,7 +16,11 @@ import User from '../models/User.js';
  */
 
 const configurePassport = () => {
-  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+  const clientID = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+  const callbackURL = (process.env.GOOGLE_CALLBACK_URL || '/api/auth/google/callback').trim().replace(/\/+$/, '');
+
+  if (!clientID || !clientSecret) {
     console.warn('⚠️ Google OAuth credentials missing in environment variables. Google login is disabled.');
     return;
   }
@@ -24,9 +28,9 @@ const configurePassport = () => {
   passport.use(
     new GoogleStrategy(
       {
-        clientID: process.env.GOOGLE_CLIENT_ID,
-        clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-        callbackURL: process.env.GOOGLE_CALLBACK_URL || '/api/auth/google/callback',
+        clientID,
+        clientSecret,
+        callbackURL,
         proxy: true,
       },
       async (_accessToken, _refreshToken, profile, done) => {
@@ -48,6 +52,9 @@ const configurePassport = () => {
           }
 
           if (user) {
+            if (user.googleId && user.googleId !== googleId) {
+              return done(null, false, { message: 'This email is already linked to a different Google account.' });
+            }
             // Link Google account to existing email user
             user.googleId = googleId;
             if (!user.avatar && avatar) {

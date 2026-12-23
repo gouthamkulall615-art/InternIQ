@@ -2,6 +2,7 @@ import express from 'express';
 import passport from 'passport';
 import { registerUser, authUser, getMe, getUserProfile, logoutUser, generateToken } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
+import { resolveSafeClientOrigin } from '../config/origins.js';
 
 const router = express.Router();
 
@@ -19,19 +20,13 @@ router.post('/logout', logoutUser);
 // Google OAuth
 // Initiates the Google OAuth consent screen
 router.get('/google', (req, res, next) => {
-  if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
-    return res.status(500).json({ message: 'Google OAuth credentials not configured on server' });
-  }
+  // Determine and validate frontend client origin (query param, Referer header, or env default)
+  const origin = resolveSafeClientOrigin(req.query.origin || req.headers.referer);
 
-  // Determine frontend client origin (from query param, Referer header, or env)
-  let origin = req.query.origin;
-  if (!origin && req.headers.referer) {
-    try {
-      origin = new URL(req.headers.referer).origin;
-    } catch {}
-  }
-  if (!origin) {
-    origin = process.env.CLIENT_URL || 'http://localhost:5173';
+  if (!process.env.GOOGLE_CLIENT_ID?.trim() || !process.env.GOOGLE_CLIENT_SECRET?.trim()) {
+    return res.redirect(
+      `${origin}/login?error=${encodeURIComponent('Google OAuth is not configured on the server.')}`
+    );
   }
 
   passport.authenticate('google', {
@@ -44,23 +39,14 @@ router.get('/google', (req, res, next) => {
 
 // Google OAuth callback — issues JWT and redirects to frontend
 router.get('/google/callback', (req, res, next) => {
-  // Extract origin from OAuth state param, falling back to CLIENT_URL
-  let clientURL = req.query.state;
-  if (clientURL) {
-    try {
-      const parsed = new URL(clientURL);
-      if (!['http:', 'https:'].includes(parsed.protocol)) {
-        clientURL = null;
-      }
-    } catch {
-      clientURL = null;
-    }
-  }
+  // Extract and validate origin from OAuth state param against the origin allowlist
+  const clientURL = resolveSafeClientOrigin(req.query.state);
 
-  if (!clientURL) {
-    clientURL = process.env.CLIENT_URL || 'http://localhost:5173';
+  if (!process.env.GOOGLE_CLIENT_ID?.trim() || !process.env.GOOGLE_CLIENT_SECRET?.trim()) {
+    return res.redirect(
+      `${clientURL}/login?error=${encodeURIComponent('Google OAuth is not configured on the server.')}`
+    );
   }
-  clientURL = clientURL.replace(/\/+$/, '');
 
   passport.authenticate('google', { session: false }, (err, user, info) => {
     if (err || !user) {
@@ -70,7 +56,7 @@ router.get('/google/callback', (req, res, next) => {
     }
 
     const token = generateToken(user._id);
-    return res.redirect(`${clientURL}/auth/callback?token=${token}`);
+    return res.redirect(`${clientURL}/auth/callback?token=${encodeURIComponent(token)}`);
   })(req, res, next);
 });
 

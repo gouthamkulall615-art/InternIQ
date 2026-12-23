@@ -1,4 +1,4 @@
-import 'dotenv/config'; // reloaded env
+import './config/env.js';
 import authRoutes from './routes/authRoutes.js';
 import resumeRoutes from './routes/resumeRoutes.js';
 import analyzerRoutes from './routes/analyzerRoutes.js';
@@ -8,34 +8,22 @@ import cors from "cors";
 import mongoose from "mongoose";
 import passport from "passport";
 import configurePassport from "./config/passport.js";
+import { isAllowedOrigin } from "./config/origins.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Allow both local dev and production frontend to talk to this backend
-const clientUrl = process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/+$/, '') : null;
-const allowedOrigins = [
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  'http://localhost:3000',
-  'https://intern-iq-omega.vercel.app',
-  clientUrl,
-].filter(Boolean);
+// Trust Render / reverse-proxy headers so req.protocol & OAuth redirect URIs use HTTPS in production
+app.set('trust proxy', 1);
 
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow requests with no origin (like server-to-server, curl, Postman)
+    // Allow requests with no origin (like server-to-server, curl, Postman, browser navigations)
     if (!origin) return callback(null, true);
-    const normalizedOrigin = origin.replace(/\/+$/, '');
-    if (
-      allowedOrigins.includes(normalizedOrigin) ||
-      normalizedOrigin === 'https://intern-iq-omega.vercel.app' ||
-      /^http:\/\/localhost:\d+$/.test(origin) ||
-      /^http:\/\/127\.0\.0\.1:\d+$/.test(origin)
-    ) {
+    if (isAllowedOrigin(origin)) {
       return callback(null, true);
     }
-    return callback(new Error(`Not allowed by CORS: ${origin}`));
+    return callback(null, false);
   },
   credentials: true,
 }));
@@ -63,6 +51,12 @@ app.use(passport.initialize());
 app.use('/api/auth', authRoutes);
 app.use('/api/resumes', resumeRoutes);
 app.use('/api/analyzer', analyzerRoutes);
+
+// JSON error handler for malformed payloads or unexpected runtime errors
+app.use((err, _req, res, _next) => {
+  const status = err?.status || err?.statusCode || 500;
+  res.status(status).json({ message: err?.message || 'Internal server error' });
+});
 
 const connectDB = async () => {
   try {

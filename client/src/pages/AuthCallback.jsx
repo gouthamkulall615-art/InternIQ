@@ -14,6 +14,7 @@ export default function AuthCallback() {
     if (processedRef.current) return;
     processedRef.current = true;
 
+    let redirectTimer;
     const token = searchParams.get('token');
     const authError = searchParams.get('error');
 
@@ -33,11 +34,16 @@ export default function AuthCallback() {
       })
       .catch((err) => {
         console.error('Failed to authenticate with token:', err);
-        setError(err.response?.data?.message || err.message || 'Authentication failed');
-        setTimeout(() => {
-          navigate('/login?error=Session%20creation%20failed', { replace: true });
+        const msg = err.response?.data?.message || err.message || 'Session creation failed';
+        setError(msg);
+        redirectTimer = setTimeout(() => {
+          navigate(`/login?error=${encodeURIComponent(msg)}`, { replace: true });
         }, 1500);
       });
+
+    return () => {
+      if (redirectTimer) clearTimeout(redirectTimer);
+    };
   }, [searchParams, navigate, loginWithToken]);
 
   return (

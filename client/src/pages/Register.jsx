@@ -15,10 +15,7 @@ export default function Register() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [searchParams] = useSearchParams();
-  const [error, setError] = useState(() => {
-    const errorParam = searchParams.get('error');
-    return errorParam ? decodeURIComponent(errorParam) : '';
-  });
+  const [error, setError] = useState(() => searchParams.get('error') || '');
   const [loading, setLoading] = useState(false);
   const [backendReady, setBackendReady] = useState(() => isBackendAwake());
   const { register, googleLogin, isAuthenticated } = useAuth();
@@ -27,7 +24,7 @@ export default function Register() {
   useEffect(() => {
     const errorParam = searchParams.get('error');
     if (errorParam) {
-      setError(decodeURIComponent(errorParam));
+      setError(errorParam);
     }
   }, [searchParams]);
 
@@ -84,6 +81,7 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setError('');
 
     if (!name || !email || !password || !confirmPassword) {
@@ -210,13 +208,15 @@ export default function Register() {
 
             <div className="relative w-full h-[230px] rounded-xl overflow-hidden bg-gray-50/70 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-800">
               <FlyingButton
+                type="submit"
+                disabled={loading}
                 theme={theme === 'dark' ? 'dark' : 'light'}
                 size="medium"
                 altitude={110}
                 hoverTime={2.4}
                 jets={2}
                 thrusters
-                trigger="hover"
+                trigger="click"
                 carryCursor
                 smoke={1}
                 turbulence={1}
@@ -226,7 +226,6 @@ export default function Register() {
                 smokeColor={theme === 'dark' ? '#334155' : '#CBD5E1'}
                 buttonColor="#0A66C2"
                 textColor="#FFFFFF"
-                onClick={handleSubmit}
               >
                 {loading ? 'Creating account…' : 'Create Account'}
               </FlyingButton>

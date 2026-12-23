@@ -10,10 +10,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [searchParams] = useSearchParams();
-  const [error, setError] = useState(() => {
-    const errorParam = searchParams.get('error');
-    return errorParam ? decodeURIComponent(errorParam) : '';
-  });
+  const [error, setError] = useState(() => searchParams.get('error') || '');
   const [loading, setLoading] = useState(false);
   const [backendReady, setBackendReady] = useState(() => isBackendAwake());
 
@@ -23,7 +20,7 @@ export default function Login() {
   useEffect(() => {
     const errorParam = searchParams.get('error');
     if (errorParam) {
-      setError(decodeURIComponent(errorParam));
+      setError(errorParam);
     }
   }, [searchParams]);
 
