@@ -7,7 +7,6 @@ import SpotlightCard from './SpotlightCard';
 import CountUp from './CountUp';
 import Magnet from './Magnet';
 import ClickSpark from './ClickSpark';
-import { useTheme } from '../contexts/ThemeContext';
 import './HowItWorks.css';
 
 const STEPS = [
@@ -34,7 +33,6 @@ const STEPS = [
 export default function HowItWorks() {
   const sectionRef = useRef(null);
   const [inView, setInView] = useState(false);
-  const { theme } = useTheme();
 
   // Trigger intro animation when section is 30% in view (once: true)
   useEffect(() => {
@@ -55,10 +53,8 @@ export default function HowItWorks() {
     return () => observer.disconnect();
   }, []);
 
-  const isDark = theme === 'dark';
-
   return (
-    <ClickSpark sparkColor="#E8553D" sparkCount={8} sparkSize={10} sparkRadius={18}>
+    <ClickSpark sparkColor="#FFFFFF" sparkCount={8} sparkSize={10} sparkRadius={18}>
       <section
         id="how-it-works"
         ref={sectionRef}
@@ -77,7 +73,7 @@ export default function HowItWorks() {
               }}
             >
               <span className="how-eyebrow">
-                <ShinyText text="PROCESS" speed={3.8} color="#E8553D" />
+                <ShinyText text="Process" color="#A3A3A3" />
               </span>
             </div>
 
@@ -123,10 +119,11 @@ export default function HowItWorks() {
                   {/* Spotlight Card */}
                   <SpotlightCard
                     className="how-card"
-                    spotlightColor="rgba(232, 85, 61, 0.08)"
+                    spotlightColor="transparent"
                     spotlightSize={280}
-                    intensity={0.25}
-                    theme={isDark ? "dark" : "light"}
+                    intensity={0}
+                    borderGlow={0}
+                    theme="dark"
                     style={{
                       transitionDelay: cardDelay
                     }}

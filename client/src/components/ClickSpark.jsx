@@ -3,7 +3,7 @@
 import { useRef, useEffect, useCallback } from 'react';
 
 export default function ClickSpark({
-  sparkColor = '#E8553D',
+  sparkColor = '#FFFFFF',
   sparkSize = 10,
   sparkRadius = 18,
   sparkCount = 8,

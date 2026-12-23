@@ -2,12 +2,12 @@
 
 import { useCallback, useLayoutEffect, useRef, useState, useEffect } from 'react';
 import { gsap } from 'gsap';
-import { X, Sun, Moon } from 'lucide-react';
+import { X } from 'lucide-react';
 import './StaggeredMenu.css';
 
 export const StaggeredMenu = ({
   position = 'left',
-  colors = ['#0F1724', '#17233A', '#1E2C46'],
+  colors = ['#000000', '#0C0C0C', '#161616'],
   items = [],
   socialItems = [],
   displaySocials = true,
@@ -15,9 +15,9 @@ export const StaggeredMenu = ({
   className,
   logoUrl,
   logoText = 'InternIQ',
-  menuButtonColor = '#fff',
-  openMenuButtonColor = '#fff',
-  accentColor = '#E8553D',
+  menuButtonColor = '#FFFFFF',
+  openMenuButtonColor = '#FFFFFF',
+  accentColor = '#FFFFFF',
   changeMenuColorOnOpen = true,
   isFixed = false,
   closeOnClickAway = true,
@@ -25,8 +25,6 @@ export const StaggeredMenu = ({
   onMenuClose,
   isOpen: controlledIsOpen,
   hideToggle = false,
-  theme,
-  onToggleTheme,
   authSection
 }) => {
   const isControlled = controlledIsOpen !== undefined;
@@ -485,23 +483,9 @@ export const StaggeredMenu = ({
           {/* Panel Topbar */}
           <div className="sm-panel-topbar">
             <div className="sm-panel-brand">
-              Intern<span style={{ color: '#E8553D' }}>IQ</span>
+              InternIQ
             </div>
             <div className="flex items-center gap-2">
-              {onToggleTheme && (
-                <button
-                  type="button"
-                  onClick={onToggleTheme}
-                  aria-label="Toggle theme"
-                  className="sm-panel-theme-btn"
-                >
-                  {theme === 'dark' ? (
-                    <Sun className="h-4 w-4 text-amber-400" strokeWidth={1.5} />
-                  ) : (
-                    <Moon className="h-4 w-4 text-slate-700" strokeWidth={1.5} />
-                  )}
-                </button>
-              )}
               <button
                 type="button"
                 onClick={handleClose}

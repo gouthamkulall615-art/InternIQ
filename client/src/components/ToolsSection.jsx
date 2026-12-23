@@ -521,7 +521,7 @@ function Card1Internals({ inView, delay }) {
 
       {/* Box Header */}
       <div className="tools-rubric-header">
-        <span className="tools-rubric-title">SCORING RUBRIC (5 DIMENSIONS)</span>
+        <span className="tools-rubric-title">Scoring rubric (5 dimensions)</span>
         <span className="tools-rubric-score" aria-live="off">
           Score: {score} / 10
         </span>
@@ -912,7 +912,7 @@ function Card3Internals({ inView, delay, onTypingStatusChange }) {
                 transition={{ type: 'spring', stiffness: 500, damping: 20 }}
                 style={{ display: 'inline-flex' }}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4ade80" strokeWidth="2.5">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </motion.span>
@@ -1011,7 +1011,7 @@ function Card4Internals({ inView, delay, isChipHovered, setIsChipHovered }) {
     <div>
       {/* Available Pathways Panel */}
       <div className="tools-pathways-panel">
-        <span className="tools-pathways-label">AVAILABLE PATHWAYS ON PATHFORGE:</span>
+        <span className="tools-pathways-label">Available pathways on PathForge:</span>
         <div className="tools-pathways-list">
           {PATHWAYS.map((p) => (
             <MagneticPathwayChip
@@ -1035,10 +1035,10 @@ function Card4Internals({ inView, delay, isChipHovered, setIsChipHovered }) {
         {/* Dashed background track */}
         <path
           d={S_CURVE_PATH}
-          stroke="#F5EEDC"
+          stroke="#404040"
           strokeWidth="2"
           strokeDasharray="4 4"
-          opacity="0.15"
+          opacity="0.5"
         />
 
         {/* Animated drawing path */}
@@ -1061,7 +1061,7 @@ function Card4Internals({ inView, delay, isChipHovered, setIsChipHovered }) {
           transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
         />
 
-        {/* 4 Nodes / Milestones in vermilion */}
+        {/* 4 Nodes / Milestones */}
         {PATH_NODES.map((node) => (
           <g key={node.label}>
             <motion.circle
@@ -1069,7 +1069,7 @@ function Card4Internals({ inView, delay, isChipHovered, setIsChipHovered }) {
               cy={node.y}
               r="6"
               fill="var(--tools-bg)"
-              stroke="#E8553D"
+              stroke="#FFFFFF"
               strokeWidth="2"
               initial={prefersReducedMotion ? { scale: 1 } : { scale: 0 }}
               animate={
@@ -1088,7 +1088,7 @@ function Card4Internals({ inView, delay, isChipHovered, setIsChipHovered }) {
               textAnchor="middle"
               fill="var(--tools-subtitle)"
               fontSize="11"
-              fontFamily="JetBrains Mono, monospace"
+              fontFamily="Geist, system-ui, sans-serif"
               initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
               animate={pathDrawn || prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
               transition={{
@@ -1101,14 +1101,13 @@ function Card4Internals({ inView, delay, isChipHovered, setIsChipHovered }) {
           </g>
         ))}
 
-        {/* Traveler dot along the S-curve in vermilion */}
+        {/* Traveler dot along the S-curve */}
         {activeTraveler && !prefersReducedMotion && (
           <motion.circle
             r="4"
-            fill="#E8553D"
+            fill="#FFFFFF"
             style={{
               offsetPath: `path("${S_CURVE_PATH}")`,
-              filter: 'drop-shadow(0 0 4px rgba(232, 85, 61, 0.4))'
             }}
             animate={{ offsetDistance: ['0%', '100%'] }}
             transition={{
@@ -1211,11 +1210,11 @@ export default function ToolsSection() {
           {/* Eyebrow */}
           <motion.span
             className="tools-eyebrow"
-            initial={prefersReducedMotion ? { opacity: 1, letterSpacing: '0.08em' } : { opacity: 0, letterSpacing: '0.35em' }}
-            animate={isHeaderInView || prefersReducedMotion ? { opacity: 1, letterSpacing: '0.08em' } : {}}
+            initial={{ opacity: prefersReducedMotion ? 1 : 0 }}
+            animate={isHeaderInView || prefersReducedMotion ? { opacity: 1 } : {}}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           >
-            THE FOUR TOOLS
+            The four tools
           </motion.span>
 
           {/* Heading */}

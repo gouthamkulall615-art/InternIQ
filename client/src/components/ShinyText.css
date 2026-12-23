@@ -1,42 +1,10 @@
-/* ShinyText.css */
+/* ShinyText.css — monochrome foundation (no decorative gradients) */
 .shiny-text {
-  color: var(--st-color, #E8553D);
-  background: linear-gradient(
-    120deg,
-    var(--st-color, #E8553D) 0%,
-    var(--st-color, #E8553D) 35%,
-    var(--st-shine, #F5EEDC) 50%,
-    var(--st-color, #E8553D) 65%,
-    var(--st-color, #E8553D) 100%
-  );
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--st-color, #A3A3A3);
   display: inline-block;
-  animation: shiny-sweep 4s linear infinite;
-}
-
-@keyframes shiny-sweep {
-  0% {
-    background-position: 150% 0;
-  }
-  100% {
-    background-position: -150% 0;
-  }
 }
 
 .shiny-text.disabled {
-  animation: none;
-  background: none;
-  -webkit-text-fill-color: currentColor;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shiny-text {
-    animation: none;
-    background: none;
-    -webkit-text-fill-color: currentColor;
-  }
+  color: currentColor;
 }
 

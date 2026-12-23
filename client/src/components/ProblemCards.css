@@ -1,4 +1,4 @@
-/* ProblemCards.css */
+/* ProblemCards.css — black monochrome foundation, Geist type */
 
 .problem-cards-section {
   --card-w: 360px;
@@ -7,65 +7,44 @@
   --overlap: 65px;
   --tilt: 0deg;
 
-  /* LIGHT THEME (Default) */
-  --pb-bg: #FAF8F4;
-  --pb-card-bg: #FFFFFF;
-  --pb-card-border: 1px solid #E4E0D8;
-  --pb-card-shadow: 0 4px 20px rgba(10, 18, 31, 0.04);
-  --pb-center-bg: #FFFFFF;
-  --pb-center-border: 1px solid #E8553D;
-  --pb-center-shadow: 0 10px 30px rgba(10, 18, 31, 0.08);
-  --pb-heading: #0A121F;
-  --pb-body: #5A6578;
-  --pb-badge-bg: #F3EFE6;
-  --pb-badge-border: #E4E0D8;
-  --pb-badge-color: #0A121F;
-  --pb-label: #5A6578;
+  --pb-bg: #000000;
+  --pb-card-bg: #0C0C0C;
+  --pb-card-border: 1px solid #262626;
+  --pb-center-bg: #161616;
+  --pb-center-border: 1px solid #404040;
+  --pb-heading: #FFFFFF;
+  --pb-body: #A3A3A3;
+  --pb-badge-bg: #161616;
+  --pb-badge-border: #262626;
+  --pb-badge-color: #FFFFFF;
+  --pb-label: #A3A3A3;
 
   position: relative;
   width: 100%;
   max-width: 100%;
   background-color: var(--pb-bg);
-  padding: 80px 24px;
+  border-top: 1px solid #262626;
+  padding: 160px 24px;
   overflow: hidden;
   box-sizing: border-box;
-  transition: background-color 200ms ease;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
 }
 
-/* DARK THEME */
-.dark .problem-cards-section,
-[data-theme='dark'] .problem-cards-section {
-  --pb-bg: #0A121F;
-  --pb-card-bg: #0F1724;
-  --pb-card-border: 1px solid #1E2C46;
-  --pb-card-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-  --pb-center-bg: #17233A;
-  --pb-center-border: 1px solid #E8553D;
-  --pb-center-shadow: 0 12px 36px rgba(0, 0, 0, 0.50);
-  --pb-heading: #F5EEDC;
-  --pb-body: #8E9BB0;
-  --pb-badge-bg: #17233A;
-  --pb-badge-border: #1E2C46;
-  --pb-badge-color: #F5EEDC;
-  --pb-label: #8E9BB0;
-}
-
-/* Background glow blobs removed - kept empty for safety */
 .problem-cards-blob {
   display: none !important;
 }
 
-/* Desktop stage (min-width: 900px default) */
+/* Desktop stage */
 .problem-cards-stage {
   position: relative;
-  max-width: 960px;
+  max-width: 1200px;
   height: 520px;
   margin: 0 auto;
   overflow: visible;
   z-index: 1;
 }
 
-/* Base card styling (glassmorphism) */
+/* Base card styling */
 .problem-card,
 .card {
   position: absolute;
@@ -76,28 +55,20 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: 4px;
   background: var(--pb-card-bg);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
   border: var(--pb-card-border);
-  box-shadow: var(--pb-card-shadow);
   transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
               opacity 0.3s,
-              filter 0.3s,
-              box-shadow 0.3s,
-              background 200ms ease,
-              border-color 200ms ease;
+              border-color 200ms ease,
+              background-color 200ms ease;
 }
 
-/* Side cards base overrides */
 .card--left,
 .card--right {
-  opacity: 0.78;
-  filter: brightness(0.92);
+  opacity: 0.82;
 }
 
-/* Left card layout */
 .card--left {
   z-index: 1;
   padding: 32px 93px 32px 28px;
@@ -107,11 +78,10 @@
 .card--left:hover {
   z-index: 4;
   opacity: 1;
-  filter: brightness(1);
+  border-color: #404040;
   transform: translate(-50%, -50%) translateX(calc(var(--offset) * -1)) translateY(-8px) scale(0.92) rotate(calc(var(--tilt) * -1));
 }
 
-/* Right card layout */
 .card--right {
   z-index: 1;
   padding: 32px 28px 32px 93px;
@@ -121,18 +91,16 @@
 .card--right:hover {
   z-index: 4;
   opacity: 1;
-  filter: brightness(1);
+  border-color: #404040;
   transform: translate(-50%, -50%) translateX(var(--offset)) translateY(-8px) scale(0.92) rotate(var(--tilt));
 }
 
-/* Center card overrides & layout */
 .card--center {
   z-index: 3;
   padding: 32px 28px;
   transform: translate(-50%, -50%) scale(1.06);
   background: var(--pb-center-bg);
   border: var(--pb-center-border);
-  box-shadow: var(--pb-center-shadow);
 }
 
 .card--center:hover {
@@ -140,9 +108,9 @@
 }
 
 .card--center .problem-card__badge {
-  background-color: rgba(232, 85, 61, 0.12);
-  border-color: rgba(232, 85, 61, 0.4);
-  color: #E8553D;
+  background-color: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #000000;
 }
 
 /* Header & Badge */
@@ -158,50 +126,46 @@
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: 4px;
   background-color: var(--pb-badge-bg);
   border: 1px solid var(--pb-badge-border);
   color: var(--pb-badge-color);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
   flex-shrink: 0;
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 
 .problem-card__label {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
   font-size: 14px;
   font-weight: 500;
   color: var(--pb-label);
   line-height: 1.4;
-  transition: color 200ms ease;
 }
 
 /* Headings & Body */
 .problem-card__heading {
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: 24px;
-  line-height: 1.25;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  font-size: 32px;
+  line-height: 1.15;
   font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--pb-heading);
   margin: 20px 0 12px 0;
-  transition: color 200ms ease;
 }
 
 .problem-card__body {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.65;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 60ch;
   font-weight: 400;
   color: var(--pb-body);
   margin: 0;
-  transition: color 200ms ease;
 }
 
-/* Accessibility: respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .problem-card,
   .card {
@@ -212,7 +176,7 @@
 /* Responsive layout (max-width: 899px) */
 @media (max-width: 899px) {
   .problem-cards-section {
-    padding: 48px 16px;
+    padding: 80px 24px;
   }
 
   .problem-cards-stage {
@@ -233,7 +197,6 @@
     height: auto;
     transform: none;
     opacity: 1;
-    filter: none;
     padding: 24px;
   }
 
@@ -241,9 +204,5 @@
   .card--right:hover,
   .card--center:hover {
     transform: none;
-  }
-
-  .problem-cards-blob--c {
-    display: none;
   }
 }

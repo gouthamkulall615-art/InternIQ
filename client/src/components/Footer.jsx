@@ -199,14 +199,11 @@ export default function Footer() {
       className={`footer-section ${inView ? 'is-active' : ''} ${hasHover ? 'has-hover' : ''}`}
       aria-label="Footer"
     >
-      {/* Background Glow */}
-      <div className="footer-top-glow" aria-hidden="true" />
-
       {/* Grid Background Layers */}
       <div className="footer-grid-base" aria-hidden="true" />
       <div className="footer-grid-spotlight" aria-hidden="true" />
 
-      {/* Watermark SVG 1 (Base Layer: Stroke Draw + Fill + Shine Sweep) */}
+      {/* Watermark SVG 1 (Base Layer: Stroke Draw + Fill) */}
       <div className="footer-watermark-layer" aria-hidden="true">
         <svg
           ref={svgRef}
@@ -214,20 +211,6 @@ export default function Footer() {
           className="footer-watermark-svg"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <defs>
-            <linearGradient id="footer-sweep-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="transparent" />
-              <stop offset="42%" stopColor="transparent" />
-              <stop
-                className="wm-sweep-stop"
-                offset="50%"
-                stopColor="var(--footer-wm-sweep, rgba(129, 140, 248, 0.45))"
-              />
-              <stop offset="58%" stopColor="transparent" />
-              <stop offset="100%" stopColor="transparent" />
-            </linearGradient>
-          </defs>
-
           {/* Stroke-drawn base text */}
           <text
             ref={textRef}
@@ -248,17 +231,6 @@ export default function Footer() {
                 {char}
               </tspan>
             ))}
-          </text>
-
-          {/* Duplicate layer for shine sweep */}
-          <text
-            x="650"
-            y="205"
-            textAnchor="middle"
-            fontSize="268"
-            className="wm-text-sweep"
-          >
-            INTERNIQ
           </text>
         </svg>
       </div>
@@ -340,10 +312,9 @@ export default function Footer() {
           {/* Center: Crafted Pill */}
           <MagneticItem radius={80} className="crafted-pill-wrap">
             <div className="crafted-pill">
-              <div className="crafted-pill-beam" aria-hidden="true" />
-              <span>CRAFTED WITH</span>
+              <span>Crafted with</span>
               <span className="crafted-heart" aria-label="love">❤</span>
-              <span>BY</span>
+              <span>by</span>
               <span className="crafted-name">Goutham</span>
             </div>
           </MagneticItem>
@@ -365,7 +336,7 @@ export default function Footer() {
                   r="29"
                   fill="none"
                   className="scroll-top-track"
-                  stroke="var(--footer-ring-track, rgba(255, 255, 255, 0.08))"
+                  stroke="#262626"
                   strokeWidth="2"
                 />
                 {/* Dynamic animated progress circle */}
@@ -375,7 +346,7 @@ export default function Footer() {
                   r="29"
                   fill="none"
                   className="scroll-top-progress"
-                  stroke="var(--footer-ring-progress, #E8553D)"
+                  stroke="#FFFFFF"
                   strokeWidth="2"
                   strokeDasharray={CIRCLE_CIRCUMFERENCE}
                   style={{ strokeDashoffset }}

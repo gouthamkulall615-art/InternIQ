@@ -107,9 +107,9 @@ const FRAG = /* glsl */ `
     vec3 col = mix(satin, uInk * (0.55 + 0.45 * diff), ink);
 
     float shine = (spec * 0.9 + broad + band * 0.35) * uShine * (1.0 - ink * 0.65);
-    vec3 warmCream = vec3(0.96, 0.93, 0.86);
-    vec3 vermilion = vec3(0.91, 0.33, 0.24);
-    col += warmCream * shine + mix(uColor, vermilion, 0.30) * fres * 0.25;
+    vec3 highlight = vec3(1.0);
+    vec3 rimTint = vec3(0.64);
+    col += highlight * shine + mix(uColor, rimTint, 0.30) * fres * 0.25;
 
     // slightly darker selvedge along both edges
     float edge = smoothstep(0.0, 0.04, vUv.y) * smoothstep(1.0, 0.96, vUv.y);
@@ -159,11 +159,11 @@ export default function RibbonMarquee({
     "Get shortlisted",
   ],
   speed = 0.9,                 // world units per second the text travels
-  color = "#17233A",           // ribbon colour (ink navy)
-  ink = "#F5EEDC",             // printed text colour (warm cream)
+  color = "#161616",           // ribbon colour (monochrome surface-2)
+  ink = "#FFFFFF",             // printed text colour (white)
   background,
   height = "clamp(280px, 38vw, 460px)",
-  fontFamily = "'Bricolage Grotesque', 'Inter', system-ui, sans-serif",
+  fontFamily = "'Geist', system-ui, -apple-system, sans-serif",
   className = "",
 }) {
   const wrap = useRef(null);

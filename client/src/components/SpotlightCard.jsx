@@ -5,20 +5,20 @@ import './SpotlightCard.css';
 
 const THEMES = {
   dark: {
-    surface: '#17233A',
-    border: 'rgba(245, 238, 220, 0.08)',
-    shadow: '0 24px 48px -24px rgba(0, 0, 0, 0.6)',
-    light: '#E8553D',
-    fill: 1,
-    edge: 1
+    surface: '#0C0C0C',
+    border: '#262626',
+    shadow: 'none',
+    light: '#FFFFFF',
+    fill: 0,
+    edge: 0
   },
   light: {
-    surface: '#FFFEFB',
-    border: '#E4E0D8',
-    shadow: '0 1px 2px rgba(24, 24, 27, 0.04), 0 18px 40px -20px rgba(24, 24, 27, 0.06)',
-    light: '#E8553D',
-    fill: 1,
-    edge: 1
+    surface: '#0C0C0C',
+    border: '#262626',
+    shadow: 'none',
+    light: '#FFFFFF',
+    fill: 0,
+    edge: 0
   }
 };
 

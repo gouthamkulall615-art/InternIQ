@@ -1,55 +1,35 @@
-/* HowItWorks.css */
+/* HowItWorks.css — black monochrome foundation, Geist type */
 
 .how-it-works-section {
-  /* LIGHT THEME (Default) */
-  --how-bg: #FAF8F4;
-  --how-heading: #0A121F;
-  --how-subtitle: #5A6578;
-  --how-eyebrow: #E8553D;
-  --how-card-bg: #FFFFFF;
-  --how-card-border: #E4E0D8;
-  --how-badge-bg: #F3EFE6;
-  --how-badge-border: #E4E0D8;
-  --how-badge-color: #0A121F;
-  --how-step-label: #5A6578;
-  --how-step-title: #0A121F;
-  --how-step-body: #5A6578;
-  --how-connector-line: #E4E0D8;
-  --how-travel-dot: #E8553D;
+  --how-bg: #000000;
+  --how-heading: #FFFFFF;
+  --how-subtitle: #A3A3A3;
+  --how-eyebrow: #A3A3A3;
+  --how-card-bg: #0C0C0C;
+  --how-card-border: #262626;
+  --how-badge-bg: #161616;
+  --how-badge-border: #262626;
+  --how-badge-color: #FFFFFF;
+  --how-step-label: #A3A3A3;
+  --how-step-title: #FFFFFF;
+  --how-step-body: #A3A3A3;
+  --how-connector-line: #262626;
+  --how-travel-dot: #FFFFFF;
 
   position: relative;
   width: 100%;
   max-width: 100%;
   background-color: var(--how-bg);
-  padding: 120px 24px;
+  border-top: 1px solid #262626;
+  padding: 160px 24px;
   overflow: hidden;
   box-sizing: border-box;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
   color: var(--how-subtitle);
-  transition: background-color 200ms ease, color 200ms ease;
-}
-
-/* DARK THEME */
-.dark .how-it-works-section,
-[data-theme='dark'] .how-it-works-section {
-  --how-bg: #0A121F;
-  --how-heading: #F5EEDC;
-  --how-subtitle: #8E9BB0;
-  --how-eyebrow: #E8553D;
-  --how-card-bg: #0F1724;
-  --how-card-border: #1E2C46;
-  --how-badge-bg: #17233A;
-  --how-badge-border: #1E2C46;
-  --how-badge-color: #F5EEDC;
-  --how-step-label: #8E9BB0;
-  --how-step-title: #F5EEDC;
-  --how-step-body: #8E9BB0;
-  --how-connector-line: #1E2C46;
-  --how-travel-dot: #E8553D;
 }
 
 .how-container {
-  max-width: 1180px;
+  max-width: 1200px;
   margin: 0 auto;
   position: relative;
   z-index: 1;
@@ -70,37 +50,34 @@
 }
 
 .how-eyebrow {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
   font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
   color: var(--how-eyebrow);
-  transition: color 200ms ease;
 }
 
 .how-heading {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: clamp(36px, 5vw, 56px);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  font-size: clamp(40px, 6vw, 80px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
   color: var(--how-heading);
   margin: 0 0 16px 0;
-  transition: color 200ms ease;
 }
 
 .how-subtitle {
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.6;
   color: var(--how-subtitle);
-  max-width: 620px;
+  max-width: 60ch;
   margin: 0;
   opacity: 0;
   transform: translateY(16px);
   transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    color 200ms ease;
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Steps Grid */
@@ -119,11 +96,11 @@
   overflow: visible;
 }
 
-/* Spotlight Card Inside Wrapper */
+/* Card Inside Wrapper */
 .how-card {
   background: var(--how-card-bg);
   border: 1px solid var(--how-card-border);
-  border-radius: 16px;
+  border-radius: 4px;
   padding: 32px;
   display: flex;
   flex-direction: column;
@@ -135,8 +112,7 @@
   transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 200ms ease;
+    border-color 0.25s ease;
 }
 
 /* Badge Row */
@@ -149,34 +125,31 @@
 .how-badge {
   width: 64px;
   height: 64px;
-  border-radius: 10px;
+  border-radius: 4px;
   background-color: var(--how-badge-bg);
   border: 1px solid var(--how-badge-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--how-badge-color);
   user-select: none;
   transform: scale(0.6);
   opacity: 0;
   transition: transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1),
     opacity 0.5s ease,
-    border-color 0.3s ease,
-    background-color 200ms ease,
-    color 200ms ease;
+    border-color 0.25s ease;
 }
 
 .how-card:hover .how-badge {
-  border-color: rgba(232, 85, 61, 0.4);
-  color: #E8553D;
+  border-color: #FFFFFF;
 }
 
 /* Step Typography */
 .how-step-label {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
   font-size: 14px;
   font-weight: 500;
   color: var(--how-step-label);
@@ -185,35 +158,34 @@
   opacity: 0;
   transform: translateY(12px);
   transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    color 200ms ease;
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .how-step-title {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-size: 22px;
-  line-height: 1.3;
-  font-weight: 700;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 600;
   color: var(--how-step-title);
   margin: 0 0 12px 0;
   opacity: 0;
   transform: translateY(12px);
   transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    color 200ms ease;
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .how-step-body {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.65;
+  font-family: 'Geist', system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  max-width: 60ch;
   color: var(--how-step-body);
   margin: 0;
   opacity: 0;
   transform: translateY(12px);
   transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    color 200ms ease;
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Horizontal Connector Line (Desktop) */
@@ -240,7 +212,7 @@
   background: var(--how-connector-line);
   transform-origin: left;
   transform: scaleX(0);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Traveling Dot */
@@ -252,11 +224,9 @@
   height: 6px;
   border-radius: 50%;
   background: var(--how-travel-dot);
-  box-shadow: 0 0 10px rgba(129, 140, 248, 0.8);
   transform: translate(-50%, -50%);
   opacity: 0;
   pointer-events: none;
-  transition: background-color 200ms ease;
 }
 
 .how-it-works-section.is-active .how-travel-dot {
@@ -268,20 +238,16 @@
     left: 0%;
     opacity: 0;
   }
-
   2% {
     opacity: 1;
   }
-
   24% {
     opacity: 1;
   }
-
   26% {
     left: 100%;
     opacity: 0;
   }
-
   100% {
     left: 100%;
     opacity: 0;
@@ -294,12 +260,11 @@
 }
 
 /* Active State Transitions */
-.how-it-works-section.is-active .how-eyebrow-wrap {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.how-it-works-section.is-active .how-subtitle {
+.how-it-works-section.is-active .how-eyebrow-wrap,
+.how-it-works-section.is-active .how-subtitle,
+.how-it-works-section.is-active .how-step-label,
+.how-it-works-section.is-active .how-step-title,
+.how-it-works-section.is-active .how-step-body {
   opacity: 1;
   transform: translateY(0);
 }
@@ -315,13 +280,6 @@
   transform: scale(1);
 }
 
-.how-it-works-section.is-active .how-step-label,
-.how-it-works-section.is-active .how-step-title,
-.how-it-works-section.is-active .how-step-body {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 .how-it-works-section.is-active .how-connector-line {
   transform: scaleX(1);
 }
@@ -329,30 +287,19 @@
 /* Hover States (Mouse Only) */
 @media (hover: hover) and (pointer: fine) {
   .how-card:hover {
-    border-color: rgba(79, 70, 229, 0.4);
-    box-shadow: 0 14px 40px rgba(79, 70, 229, 0.12);
-  }
-
-  .dark .how-card:hover {
-    border-color: rgba(232, 85, 61, 0.3);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    border-color: #404040;
   }
 
   .how-card:hover .how-badge {
-    border-color: #E8553D;
-    color: #E8553D;
-  }
-
-  .dark .how-card:hover .how-badge {
-    border-color: #E8553D;
-    color: #E8553D;
+    border-color: #FFFFFF;
+    color: #FFFFFF;
   }
 }
 
 /* Tablet & Mobile Layout (max-width: 899px) */
 @media (max-width: 899px) {
   .how-it-works-section {
-    padding: 72px 16px;
+    padding: 80px 24px;
   }
 
   .how-header {
@@ -379,7 +326,8 @@
     z-index: 2;
   }
 
-  .how-connector-line-v {
+  .how-connector-line-v,
+  .how-connector-vertical-line {
     position: relative;
     width: 1px;
     height: 100%;
@@ -389,7 +337,8 @@
     transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .how-it-works-section.is-active .how-connector-line-v {
+  .how-it-works-section.is-active .how-connector-line-v,
+  .how-it-works-section.is-active .how-connector-vertical-line {
     transform: scaleY(1);
   }
 
@@ -401,7 +350,6 @@
     height: 6px;
     border-radius: 50%;
     background: var(--how-travel-dot);
-    box-shadow: 0 0 10px rgba(129, 140, 248, 0.8);
     transform: translate(-50%, -50%);
     opacity: 0;
     pointer-events: none;
@@ -416,20 +364,16 @@
       top: 0%;
       opacity: 0;
     }
-
     2% {
       opacity: 1;
     }
-
     24% {
       opacity: 1;
     }
-
     26% {
       top: 100%;
       opacity: 0;
     }
-
     100% {
       top: 100%;
       opacity: 0;
@@ -449,7 +393,6 @@
 
 /* Accessibility: prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-
   .how-eyebrow-wrap,
   .how-subtitle,
   .how-card,
@@ -464,7 +407,8 @@
   }
 
   .how-connector-line,
-  .how-connector-line-v {
+  .how-connector-line-v,
+  .how-connector-vertical-line {
     transform: none !important;
     transition: none !important;
   }
