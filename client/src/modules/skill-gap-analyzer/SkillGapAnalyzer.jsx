@@ -409,14 +409,24 @@ export default function SkillGapAnalyzer() {
                   </span>
                 </div>
                 {analysis.missing.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {analysis.missing.map((skill) => (
-                      <SkillChip
-                        key={skill}
-                        label={skill}
-                        variant="missing"
-                      />
-                    ))}
+                  <div className="flex flex-col items-start gap-5">
+                    <div className="flex flex-wrap gap-2">
+                      {analysis.missing.map((skill) => (
+                        <SkillChip
+                          key={skill}
+                          label={skill}
+                          variant="missing"
+                        />
+                      ))}
+                    </div>
+                    <a
+                      href="https://path-forge-amber.vercel.app/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center justify-center rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-gray-950 dark:hover:bg-emerald-400"
+                    >
+                      Learn these on PathForge
+                    </a>
                   </div>
                 ) : (
                   <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">

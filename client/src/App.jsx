@@ -48,11 +48,13 @@ function Navbar() {
   ];
   const navTokens = theme === 'dark'
     ? {
+        fontFamily: "'Geist', system-ui, sans-serif",
         '--bg': '#050505', '--surface': '#101010', '--surface-muted': '#181818', '--border': '#232323',
         '--text': '#F5F5F2', '--text-muted': '#9A9A96', '--primary': '#3DBB84', '--primary-hover': '#34A674',
         '--primary-soft': 'rgba(61, 187, 132, 0.14)', '--on-primary': '#050505',
       }
     : {
+        fontFamily: "'Geist', system-ui, sans-serif",
         '--bg': '#F5F5F2', '--surface': '#FFFFFF', '--surface-muted': '#EEEEEA', '--border': '#DDDDD8',
         '--text': '#050505', '--text-muted': '#5F5F5B', '--primary': '#1F7A54', '--primary-hover': '#196544',
         '--primary-soft': 'rgba(31, 122, 84, 0.10)', '--on-primary': '#FFFFFF',
@@ -75,7 +77,7 @@ function Navbar() {
             {/* Mobile menu button */}
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden p-2 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="md:hidden rounded-full p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -84,7 +86,7 @@ function Navbar() {
             {/* Logo */}
             <Link
               to="/dashboard"
-              className="flex-shrink-0 group flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-lg px-1 py-0.5"
+              className="flex-shrink-0 group flex items-center gap-1 rounded-full px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             >
               <h1 className="text-xl font-bold text-[var(--text)] tracking-tight">
                 Intern<span className="text-[var(--primary)]">IQ</span>
@@ -126,7 +128,7 @@ function Navbar() {
             {/* Theme toggle */}
             <button
               onClick={toggleTheme}
-              className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="rounded-full p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
@@ -137,9 +139,9 @@ function Navbar() {
               <div className="relative hidden md:block">
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-muted)] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+                  className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
-                  <div className="w-7 h-7 rounded-full bg-[var(--primary)] flex items-center justify-center text-white text-xs font-semibold flex-shrink-0 shadow-xs">
+                  <div className="w-7 h-7 rounded-full bg-[var(--primary)] flex items-center justify-center text-[var(--on-primary)] text-xs font-semibold flex-shrink-0">
                     {displayAvatar ? (
                       <img src={displayAvatar} alt="" className="w-full h-full rounded-full object-cover" />
                     ) : (
@@ -153,7 +155,7 @@ function Navbar() {
                 {userMenuOpen && (
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setUserMenuOpen(false)} />
-                    <div className="absolute right-0 mt-2 w-52 bg-[var(--surface)] border border-[var(--border)] rounded-xl shadow-xl z-50 py-1.5 backdrop-blur-md">
+                    <div className="absolute right-0 z-50 mt-2 w-52 rounded border border-[var(--border)] bg-[var(--surface)] py-1.5">
                       <div className="px-4 py-2 border-b border-[var(--border)]">
                         <p className="text-sm font-semibold text-[var(--text)] truncate">{displayName}</p>
                         <p className="text-xs text-[var(--text-muted)] truncate">{displayEmail}</p>
@@ -173,13 +175,13 @@ function Navbar() {
               <div className="hidden md:flex items-center gap-2">
                 <Link
                   to="/login"
-                  className="px-3.5 py-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+                  className="rounded-full px-3.5 py-1.5 text-sm font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="px-3.5 py-1.5 text-sm font-semibold text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)] rounded-lg transition-all shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+                  className="rounded-full bg-[var(--primary)] px-3.5 py-1.5 text-sm font-semibold text-[var(--on-primary)] transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   Get Started
                 </Link>
@@ -196,15 +198,14 @@ function Navbar() {
       >
         {/* Backdrop overlay */}
         <div
-          className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+          className="absolute inset-0 bg-black/50"
           onClick={() => setMobileMenuOpen(false)}
         />
 
         {/* Drawer panel */}
         <div
           style={navTokens}
-          className={`absolute top-0 left-0 h-full w-4/5 max-w-sm border-r border-[var(--border)] bg-[var(--surface)] flex flex-col transition-transform duration-200 ease-in-out motion-reduce:transition-none ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
-            }`}
+          className="absolute top-0 left-0 h-full w-4/5 max-w-sm border-r border-[var(--border)] bg-[var(--surface)] flex flex-col"
         >
           {/* Drawer header */}
           <div className="flex items-center justify-between px-5 h-16 border-b border-[var(--border)]">
@@ -213,7 +214,7 @@ function Navbar() {
             </h2>
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="p-2 text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="rounded-full p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               aria-label="Close menu"
             >
               <X className="h-5 w-5" />
@@ -245,7 +246,7 @@ function Navbar() {
             {isAuthenticated && activeUser ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-3 px-3 py-2">
-                  <div className="w-8 h-8 rounded-full bg-[var(--primary)] flex items-center justify-center text-white text-sm font-semibold flex-shrink-0 shadow-xs">
+                  <div className="w-8 h-8 rounded-full bg-[var(--primary)] flex items-center justify-center text-[var(--on-primary)] text-sm font-semibold flex-shrink-0">
                     {displayAvatar ? (
                       <img src={displayAvatar} alt="" className="w-full h-full rounded-full object-cover" />
                     ) : (
@@ -260,14 +261,14 @@ function Navbar() {
                 <a
                   href="/ats-resume-template.pdf"
                   download
-                  className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-medium text-[var(--text)] border border-[var(--border)] rounded-lg hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--surface-muted)] transition-colors min-h-[44px]"
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--surface-muted)] hover:text-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   <FileDown className="h-4 w-4" />
                   Download Resume Template
                 </a>
                 <button
                   onClick={() => { logout(); setMobileMenuOpen(false); }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors min-h-[44px]"
+                  className="flex min-h-[44px] w-full items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] dark:text-red-400 dark:hover:bg-red-950/30"
                 >
                   <LogOut className="h-5 w-5" />
                   Sign out
@@ -278,7 +279,7 @@ function Navbar() {
                 <a
                   href="/ats-resume-template.pdf"
                   download
-                  className="flex items-center justify-center gap-2 w-full px-4 py-2.5 text-sm font-medium text-[var(--text)] border border-[var(--border)] rounded-lg hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--surface-muted)] transition-colors min-h-[44px]"
+                  className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--primary)] hover:bg-[var(--surface-muted)] hover:text-[var(--primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   <FileDown className="h-4 w-4" />
                   Download Resume Template
@@ -286,14 +287,14 @@ function Navbar() {
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block w-full text-center px-4 py-2.5 text-sm font-medium text-[var(--text)] border border-[var(--border)] rounded-lg hover:bg-[var(--surface-muted)] transition-colors min-h-[44px]"
+                  className="block min-h-[44px] w-full rounded-full border border-[var(--border)] px-4 py-2.5 text-center text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)] rounded-lg transition-colors min-h-[44px] shadow-xs"
+                  className="block min-h-[44px] w-full rounded-full bg-[var(--primary)] px-4 py-2.5 text-center text-sm font-semibold text-[var(--on-primary)] transition-colors hover:bg-[var(--primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   Get Started
                 </Link>

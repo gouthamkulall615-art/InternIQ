@@ -25,6 +25,7 @@ const TOOL_LINKS = [
 
 const THEME_TOKENS = {
   dark: {
+    fontFamily: "'Geist', system-ui, sans-serif",
     '--bg': '#050505',
     '--surface': '#101010',
     '--surface-muted': '#181818',
@@ -37,6 +38,7 @@ const THEME_TOKENS = {
     '--on-primary': '#050505',
   },
   light: {
+    fontFamily: "'Geist', system-ui, sans-serif",
     '--bg': '#F5F5F2',
     '--surface': '#FFFFFF',
     '--surface-muted': '#EEEEEA',
@@ -194,8 +196,7 @@ export default function Dashboard() {
     >
       <div className="mx-auto w-full max-w-3xl space-y-9 px-5 py-9 sm:space-y-11 sm:px-8 sm:py-12">
         <header>
-          <p className="text-sm font-medium text-[var(--text-muted)]">Your workspace</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Welcome back{user?.name ? `, ${user.name.trim().split(/\s+/)[0]}` : ''}
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--text-muted)] sm:text-base">

@@ -1,446 +1,490 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
-  Upload,
-  FileSearch,
-  FileText,
-  FileType2,
-  Loader2,
   AlertCircle,
-  CheckCircle2,
+  ArrowRight,
+  Check,
   ChevronDown,
   ChevronUp,
-  RotateCcw,
-  Sparkles,
-  ArrowRight,
-  X,
   Download,
   FileDown,
+  FileSearch,
+  FileText,
+  LoaderCircle,
+  RotateCcw,
+  Upload,
+  X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { extractResumeText } from './utils/parseResume';
+import { extractResumeContent } from './utils/parseResume';
 import { analyzeResume } from './utils/analyzeResume';
 import { generateReportPDF } from '../../utils/generateReportPDF';
 
-// ─── Score ring colors ──────────────────────────────────────────────
-function scoreColor(score) {
-  if (score >= 8) return { ring: '#22c55e', bg: 'rgba(34,197,94,0.10)', label: 'Excellent' };
-  if (score >= 6) return { ring: '#0A66C2', bg: 'rgba(10,102,194,0.10)', label: 'Good' };
-  if (score >= 4) return { ring: '#f59e0b', bg: 'rgba(245,158,11,0.10)', label: 'Needs Work' };
-  return { ring: '#ef4444', bg: 'rgba(239,68,68,0.10)', label: 'Poor' };
+const PRIORITY_ORDER = { High: 0, Medium: 1, Low: 2 };
+
+function normalizeFixes(result) {
+  const fixes = Array.isArray(result.fixes) && result.fixes.length
+    ? result.fixes
+    : (result.improvements || []).map((item) => ({
+      priority: item.priority || 'Medium',
+      section: item.section || item.area || 'Resume',
+      originalLine: item.originalLine || item.issue || '',
+      rewrittenLine: item.rewrittenLine || item.suggestion || '',
+      why: item.why || item.issue || '',
+    }));
+  return [...fixes].sort((a, b) => (PRIORITY_ORDER[a.priority] ?? 3) - (PRIORITY_ORDER[b.priority] ?? 3));
 }
 
-// ─── Area icon mapping ──────────────────────────────────────────────
-function areaIcon(area) {
-  const lower = area.toLowerCase();
-  if (lower.includes('keyword')) return '🔑';
-  if (lower.includes('format')) return '📐';
-  if (lower.includes('structure')) return '🏗️';
-  if (lower.includes('clarity')) return '✍️';
-  if (lower.includes('impact') || lower.includes('metric')) return '📊';
-  if (lower.includes('contact')) return '📇';
-  if (lower.includes('skill')) return '🛠️';
-  if (lower.includes('experience')) return '💼';
-  if (lower.includes('education')) return '🎓';
-  if (lower.includes('summary') || lower.includes('objective')) return '📝';
-  return '💡';
+function normalizeResult(result, fileName) {
+  const criteria = Array.isArray(result.criteria) ? result.criteria : [];
+  return {
+    ...result,
+    fileName: result.fileName || fileName,
+    ats_score: Number(result.ats_score ?? result.atsScore ?? criteria.reduce((total, item) => total + (Number(item.points) || 0), 0)),
+    score_reasoning: result.score_reasoning || result.scoreReasoning || 'Your resume analysis is ready.',
+    criteria,
+    fixes: normalizeFixes(result),
+    strengths: Array.isArray(result.strengths) ? result.strengths : [],
+    missingKeywords: Array.isArray(result.missingKeywords) ? result.missingKeywords : [],
+  };
 }
 
-// ─── Circular score gauge (SVG) ─────────────────────────────────────
+function failureFor(error) {
+  if (error.code === 'UNSUPPORTED_FILE') {
+    return { title: 'Unsupported file', message: 'Choose a PDF or DOCX file.', code: error.code };
+  }
+  if (error.code === 'AUTH_REQUIRED') {
+    return { title: 'Sign in required', message: error.message, code: error.code };
+  }
+  if (error.code === 'AI_BUSY') {
+    return { title: 'AI service is busy', message: 'Gemini is busy or rate limited. Wait a moment, then try again.', code: error.code };
+  }
+  if (error.code === 'INVALID_AI_RESPONSE') {
+    return { title: 'Report could not be validated', message: 'The analyzer received an invalid AI response. Please try again.', code: error.code };
+  }
+  if (error.code === 'NO_CONNECTION') {
+    return { title: 'Connection unavailable', message: 'Could not connect to the analysis server. Check your connection and try again.', code: error.code };
+  }
+  if (error.code === 'UNREADABLE_FILE') {
+    return { title: 'File could not be read', message: 'This file may be damaged, password protected, or image-only. Try a text-based PDF or DOCX.', code: error.code };
+  }
+  return { title: 'Analysis failed', message: 'Something interrupted the analysis. Please try again.', code: error.code || 'ANALYSIS_FAILED' };
+}
+
 function ScoreGauge({ score }) {
-  const { ring, bg, label } = scoreColor(score);
-  const radius = 70;
-  const stroke = 10;
+  const radius = 68;
   const circumference = 2 * Math.PI * radius;
-  const progress = (score / 10) * circumference;
+  const value = Math.max(0, Math.min(10, Number(score) || 0));
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="relative" style={{ width: 180, height: 180 }}>
-        <svg width="180" height="180" className="transform -rotate-90">
-          {/* Background track */}
-          <circle
-            cx="90" cy="90" r={radius}
-            fill="none"
-            stroke="currentColor"
-            className="text-gray-200 dark:text-gray-800"
-            strokeWidth={stroke}
-          />
-          {/* Score arc */}
-          <circle
-            cx="90" cy="90" r={radius}
-            fill="none"
-            stroke={ring}
-            strokeWidth={stroke}
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={circumference - progress}
-            style={{ transition: 'stroke-dashoffset 1s ease-out' }}
-          />
-        </svg>
-        {/* Center text */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-5xl font-extrabold text-gray-900 dark:text-white leading-none">
-            {score}
-          </span>
-          <span className="text-sm font-medium text-gray-400 dark:text-gray-500 mt-1">/ 10</span>
-        </div>
+    <div className="relative mx-auto h-40 w-40 shrink-0" aria-label={`ATS score ${value} out of 10`}>
+      <svg viewBox="0 0 160 160" className="h-full w-full -rotate-90" aria-hidden="true">
+        <circle cx="80" cy="80" r={radius} fill="none" stroke="currentColor" strokeWidth="8" className="text-[#DDDDD8] dark:text-[#232323]" />
+        <circle
+          cx="80"
+          cy="80"
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="8"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - value / 10)}
+          className="text-[#1F7A54] dark:text-[#3DBB84]"
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-5xl font-semibold tracking-tight">{value}</span>
+        <span className="mt-1 text-sm text-[#5F5F5B] dark:text-[#9A9A96]">out of 10</span>
       </div>
-      <span
-        className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider"
-        style={{ backgroundColor: bg, color: ring }}
-      >
-        {label}
-      </span>
     </div>
   );
 }
 
-// ─── Single improvement card ────────────────────────────────────────
-function ImprovementCard({ item, index }) {
-  const [open, setOpen] = useState(index < 3); // first 3 expanded by default
+function FixCard({ fix, index }) {
+  const [open, setOpen] = useState(index === 0);
 
   return (
-    <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden transition-all duration-200 hover:border-[#0A66C2]/30 dark:hover:border-[#0A66C2]/30">
+    <article className="overflow-hidden rounded border border-[#DDDDD8] bg-white dark:border-[#232323] dark:bg-[#101010]">
       <button
-        onClick={() => setOpen(!open)}
-        className="w-full flex items-center gap-3 px-5 py-4 text-left transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50"
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F5F5F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1F7A54] dark:hover:bg-[#181818] dark:focus-visible:ring-[#3DBB84]"
       >
-        <span className="text-xl flex-shrink-0">{areaIcon(item.area)}</span>
-        <div className="flex-1 min-w-0">
-          <span className="text-sm font-semibold text-gray-900 dark:text-white">{item.area}</span>
-          {!open && (
-            <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">
-              {item.issue}
-            </p>
-          )}
-        </div>
-        {open ? (
-          <ChevronUp className="h-4 w-4 text-gray-400 flex-shrink-0" />
-        ) : (
-          <ChevronDown className="h-4 w-4 text-gray-400 flex-shrink-0" />
-        )}
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0F2A20] text-xs font-semibold text-[#F5F5F2] dark:bg-[#3DBB84] dark:text-[#050505]">{index + 1}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">{fix.section || 'Resume'}</span>
+          {!open && <span className="mt-0.5 block truncate text-xs text-[#5F5F5B] dark:text-[#9A9A96]">{fix.why}</span>}
+        </span>
+        <span className="shrink-0 rounded-full border border-[#DDDDD8] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#5F5F5B] dark:border-[#232323] dark:text-[#9A9A96]">{fix.priority || 'Medium'}</span>
+        {open ? <ChevronUp aria-hidden="true" className="h-4 w-4 shrink-0" /> : <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0" />}
       </button>
-
       {open && (
-        <div className="px-5 pb-5 pt-0 space-y-3">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-red-500 dark:text-red-400">
-              Issue
-            </span>
-            <p className="text-sm text-gray-700 dark:text-gray-300 mt-1 leading-relaxed">
-              {item.issue}
-            </p>
+        <div className="space-y-3 px-4 pb-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="min-w-0 rounded border border-[#DDDDD8] bg-[#F5F5F2] p-3 dark:border-[#232323] dark:bg-[#181818]">
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#5F5F5B] dark:text-[#9A9A96]">Before</p>
+              <p className="break-words text-sm leading-6">{fix.originalLine || fix.issue}</p>
+            </div>
+            <div className="min-w-0 rounded border border-[#B8D6C7] bg-[#F1F8F4] p-3 dark:border-[#24533E] dark:bg-[#0F2A20]">
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#1F7A54] dark:text-[#3DBB84]">After</p>
+              <p className="break-words text-sm leading-6">{fix.rewrittenLine || fix.suggestion}</p>
+            </div>
           </div>
-          <div className="bg-emerald-50 dark:bg-emerald-900/15 border border-emerald-200 dark:border-emerald-800/40 rounded-lg p-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Suggestion
-            </span>
-            <p className="text-sm text-emerald-800 dark:text-emerald-300 mt-1 leading-relaxed">
-              {item.suggestion}
-            </p>
-          </div>
+          <p className="text-sm leading-6 text-[#5F5F5B] dark:text-[#9A9A96]">{fix.why}</p>
         </div>
       )}
-    </div>
+    </article>
   );
 }
 
-// ─── Main page component ────────────────────────────────────────────
+const PROGRESS_STEPS = [
+  { key: 'reading', label: 'Reading file' },
+  { key: 'analyzing', label: 'Analyzing' },
+  { key: 'preparing', label: 'Preparing report' },
+];
+
 export default function ResumeAnalyzer() {
   const navigate = useNavigate();
-
-  const [file, setFile] = useState(null);
-  const [status, setStatus] = useState('idle'); // idle | extracting | analyzing | done | error
-  const [result, setResult] = useState(null);
-  const [error, setError] = useState('');
-  const [dragActive, setDragActive] = useState(false);
-  const [cooldown, setCooldown] = useState(0); // seconds remaining
-
   const inputRef = useRef(null);
+  const runIdRef = useRef(0);
+  const abortRef = useRef(null);
+  const [file, setFile] = useState(null);
+  const [status, setStatus] = useState('idle');
+  const [result, setResult] = useState(null);
+  const [failure, setFailure] = useState(null);
+  const [dragActive, setDragActive] = useState(false);
+  const [targetRole, setTargetRole] = useState('');
+  const [jobDescription, setJobDescription] = useState('');
 
-  // ─── Cooldown countdown after a failed attempt ──────────────────
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [cooldown]);
-
-  // ─── File selection ──────────────────────────────────────────────
   const handleFile = useCallback(async (selectedFile) => {
-    setError('');
-    setResult(null);
-
-    const ext = selectedFile.name.split('.').pop().toLowerCase();
-    if (!['pdf', 'docx'].includes(ext)) {
-      setError(`Unsupported file type ".${ext}". Please upload a PDF or DOCX file.`);
+    if (!selectedFile) return;
+    const extension = selectedFile.name.split('.').pop()?.toLowerCase();
+    if (!['pdf', 'docx'].includes(extension)) {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      runIdRef.current += 1;
+      setFile(selectedFile);
+      setResult(null);
+      setFailure(failureFor(Object.assign(new Error('Unsupported file'), { code: 'UNSUPPORTED_FILE' })));
+      setStatus('error');
       return;
     }
 
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    const runId = ++runIdRef.current;
+    abortRef.current = controller;
+    const isCurrentRun = () => runIdRef.current === runId && !controller.signal.aborted;
+
     setFile(selectedFile);
-    setStatus('extracting');
+    setResult(null);
+    setFailure(null);
+    setStatus('reading');
 
     try {
-      const text = await extractResumeText(selectedFile);
+      let extracted;
+      try {
+        extracted = await extractResumeContent(selectedFile, { signal: controller.signal });
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        const readError = new Error('Could not extract readable text from this file.');
+        readError.code = 'UNREADABLE_FILE';
+        readError.cause = error;
+        throw readError;
+      }
 
-      if (!text || text.trim().length < 50) {
-        throw new Error('Could not extract meaningful text. The file may be image-based or empty.');
+      if (!isCurrentRun()) return;
+      if (!extracted.text || extracted.text.trim().length < 50) {
+        const readError = new Error('The file did not contain enough readable text.');
+        readError.code = 'UNREADABLE_FILE';
+        throw readError;
       }
 
       setStatus('analyzing');
-      const analysis = await analyzeResume(text, selectedFile.name);
-      setResult(analysis);
+      const analysis = await analyzeResume(extracted.text, selectedFile.name, {
+        pdfLinks: extracted.links,
+        targetRole,
+        jobDescription,
+        signal: controller.signal,
+      });
+
+      if (!isCurrentRun()) return;
+      setStatus('preparing');
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (!isCurrentRun()) return;
+
+      setResult(normalizeResult(analysis, selectedFile.name));
       setStatus('done');
-    } catch (err) {
-      setError(err.message || 'Something went wrong. Please try again.');
+    } catch (error) {
+      if (controller.signal.aborted || error.name === 'AbortError' || error.code === 'ERR_CANCELED') return;
+      setFailure(failureFor(error));
       setStatus('error');
-      setCooldown(5); // 5-second cooldown before allowing another attempt
+    } finally {
+      if (runIdRef.current === runId) abortRef.current = null;
     }
-  }, []);
+  }, [targetRole, jobDescription]);
 
-  const handleDrop = useCallback((e) => {
-    e.preventDefault();
-    setDragActive(false);
-    if (e.dataTransfer.files?.[0]) {
-      handleFile(e.dataTransfer.files[0]);
-    }
-  }, [handleFile]);
-
-  const reset = () => {
+  const cancelAnalysis = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    runIdRef.current += 1;
     setFile(null);
-    setStatus('idle');
+    setFailure(null);
     setResult(null);
-    setError('');
+    setStatus('idle');
     if (inputRef.current) inputRef.current.value = '';
   };
 
-  // ─── Loading / disabled state ───────────────────────────────────
-  const isLoading = status === 'extracting' || status === 'analyzing';
-  const isDisabled = isLoading || cooldown > 0;
+  const reset = () => {
+    cancelAnalysis();
+  };
+
+  const isLoading = ['reading', 'analyzing', 'preparing'].includes(status);
+  const currentStep = PROGRESS_STEPS.findIndex((step) => step.key === status);
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 max-w-4xl mx-auto">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#0A66C2]/10 dark:bg-[#0A66C2]/15">
-            <FileSearch className="h-5 w-5 text-[#0A66C2]" />
+    <main className="min-h-[calc(100vh-4rem)] bg-[#F5F5F2] px-4 py-7 text-[#050505] dark:bg-[#050505] dark:text-[#F5F5F2] sm:px-6 sm:py-10">
+      <div className="mx-auto w-full max-w-4xl">
+        <header className="mb-7">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded bg-[#1F7A54] text-white dark:bg-[#3DBB84] dark:text-[#050505]">
+              <FileSearch aria-hidden="true" className="h-5 w-5" />
+            </span>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Resume Analyzer</h1>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
-            Resume Analyzer
-          </h1>
-        </div>
-        <p className="text-sm sm:text-base text-gray-500 dark:text-gray-400 ml-[52px]">
-          Upload your resume and get an instant ATS compatibility score with actionable improvements.
-        </p>
-      </div>
-
-      {/* ── Error banner ──────────────────────────────────────────── */}
-      {error && (
-        <div className="mb-6 flex items-start gap-3 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-sm text-red-700 dark:text-red-400">
-          <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="font-medium">Analysis failed</p>
-            <p className="mt-1 text-red-600 dark:text-red-400/80">{error}</p>
-          </div>
-          <button onClick={reset} className="flex-shrink-0 p-1 hover:bg-red-100 dark:hover:bg-red-900/40 rounded-lg transition-colors">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
-
-      {/* ── Upload area (idle / error) ────────────────────────────── */}
-      {(status === 'idle' || status === 'error') && (
-        <div
-          onDragOver={(e) => { e.preventDefault(); if (!isDisabled) setDragActive(true); }}
-          onDragLeave={() => setDragActive(false)}
-          onDrop={(e) => { if (!isDisabled) handleDrop(e); else e.preventDefault(); }}
-          className={`relative bg-white dark:bg-gray-900 border-2 border-dashed rounded-2xl p-10 sm:p-14 text-center transition-all duration-200 ${
-            isDisabled
-              ? 'border-gray-200 dark:border-gray-800 opacity-60 cursor-not-allowed'
-              : dragActive
-                ? 'border-[#0A66C2] bg-blue-50/50 dark:bg-[#0A66C2]/5'
-                : 'border-gray-300 dark:border-gray-700 hover:border-[#0A66C2]/50 dark:hover:border-[#0A66C2]/50'
-          }`}
-        >
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".pdf,.docx"
-            className="hidden"
-            disabled={isDisabled}
-            onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
-          />
-
-          <div className="flex justify-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-900/20 flex items-center justify-center">
-              <FileText className="h-6 w-6 text-red-500" />
-            </div>
-            <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
-              <FileType2 className="h-6 w-6 text-blue-500" />
-            </div>
-          </div>
-
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-            Drop your resume here
-          </h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            or click below to browse · PDF and DOCX supported
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#5F5F5B] dark:text-[#9A9A96]">
+            Get a clear score, evidence-backed feedback, and practical edits for your next application.
           </p>
+        </header>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-4">
-            <button
-              onClick={() => inputRef.current?.click()}
-              disabled={isDisabled}
-              className={`inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl min-h-[44px] transition-colors ${
-                isDisabled
-                  ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                  : 'text-white bg-[#0A66C2] hover:bg-[#004182]'
-              }`}
+        {(status === 'idle' || status === 'error') && (
+          <>
+            <section
+              aria-label="Upload your resume"
+              onDragOver={(event) => { event.preventDefault(); setDragActive(true); }}
+              onDragLeave={() => setDragActive(false)}
+              onDrop={(event) => {
+                event.preventDefault();
+                setDragActive(false);
+                if (event.dataTransfer.files?.[0]) handleFile(event.dataTransfer.files[0]);
+              }}
+              className={`rounded border border-dashed bg-white p-6 text-center transition-colors dark:bg-[#101010] sm:p-10 ${dragActive ? 'border-[#1F7A54] bg-[#F1F8F4] dark:border-[#3DBB84] dark:bg-[#0F2A20]' : 'border-[#B9B9B2] dark:border-[#3A3A36]'}`}
             >
-              <Upload className="h-4 w-4" />
-              {cooldown > 0 ? `Please wait ${cooldown}s…` : 'Choose File'}
-            </button>
-
-            <a
-              href="/ats-resume-template.pdf"
-              download
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#0A66C2] border border-[#0A66C2]/30 rounded-xl hover:bg-[#0A66C2]/5 dark:hover:bg-[#0A66C2]/10 transition-colors"
-            >
-              <FileDown className="h-4 w-4" />
-              Download Template
-            </a>
-          </div>
-        </div>
-      )}
-
-      {/* ── Loading state ─────────────────────────────────────────── */}
-      {isLoading && (
-        <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-10 sm:p-14">
-          <div className="flex flex-col items-center gap-5">
-            {/* Animated icon */}
-            <div className="relative">
-              <div className="w-16 h-16 rounded-2xl bg-[#0A66C2]/10 dark:bg-[#0A66C2]/15 flex items-center justify-center">
-                <Loader2 className="h-8 w-8 text-[#0A66C2] animate-spin" />
+              <input
+                ref={inputRef}
+                type="file"
+                accept=".pdf,.docx"
+                className="sr-only"
+                onChange={(event) => {
+                  const selected = event.target.files?.[0];
+                  event.target.value = '';
+                  if (selected) handleFile(selected);
+                }}
+              />
+              <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#F1F8F4] text-[#1F7A54] dark:bg-[#0F2A20] dark:text-[#3DBB84]">
+                <Upload aria-hidden="true" className="h-5 w-5" />
               </div>
-              <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#0A66C2] flex items-center justify-center">
-                <Sparkles className="h-3 w-3 text-white" />
+              <h2 className="text-lg font-semibold">Drop your resume here</h2>
+              <p className="mt-1 text-sm text-[#5F5F5B] dark:text-[#9A9A96]">PDF or DOCX, up to 10 MB</p>
+              {file && <p className="mt-3 truncate text-sm text-[#5F5F5B] dark:text-[#9A9A96]">Selected: {file.name}</p>}
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#1F7A54] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#196544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] focus-visible:ring-offset-2 dark:bg-[#3DBB84] dark:text-[#050505] dark:hover:bg-[#34A674] dark:focus-visible:ring-[#3DBB84]"
+              >
+                <Upload aria-hidden="true" className="h-4 w-4" /> Choose file
+              </button>
+              <div className="mt-4">
+                <a
+                  href="/ats-resume-template.pdf"
+                  download
+                  className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-[#1F7A54] underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] dark:text-[#3DBB84] dark:focus-visible:ring-[#3DBB84]"
+                >
+                  <FileDown aria-hidden="true" className="mr-1.5 h-4 w-4" /> Download template
+                </a>
               </div>
-            </div>
+            </section>
 
-            <div className="text-center">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
-                {status === 'extracting' ? 'Extracting text…' : 'Analyzing with AI…'}
-              </h3>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                {status === 'extracting'
-                  ? 'Reading your resume file'
-                  : 'Gemini is evaluating ATS compatibility'}
-              </p>
-            </div>
-
-            {/* File chip */}
-            {file && (
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-lg">
-                <FileText className="h-4 w-4 text-gray-400" />
-                <span className="text-sm text-gray-600 dark:text-gray-300 max-w-[200px] truncate">
-                  {file.name}
-                </span>
+            <details className="mt-4 rounded border border-[#DDDDD8] bg-white dark:border-[#232323] dark:bg-[#101010]">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1F7A54] dark:focus-visible:ring-[#3DBB84]">
+                Compare with a job (optional)
+                <ChevronDown aria-hidden="true" className="h-4 w-4 text-[#5F5F5B] dark:text-[#9A9A96]" />
+              </summary>
+              <div className="grid gap-4 border-t border-[#DDDDD8] p-4 dark:border-[#232323] sm:grid-cols-2">
+                <label className="block text-sm font-medium">
+                  Target role
+                  <input
+                    value={targetRole}
+                    onChange={(event) => setTargetRole(event.target.value)}
+                    placeholder="Frontend engineering intern"
+                    className="mt-2 min-h-11 w-full rounded border border-[#DDDDD8] bg-transparent px-3 text-sm placeholder:text-[#8A8A85] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] dark:border-[#232323] dark:placeholder:text-[#777772] dark:focus-visible:ring-[#3DBB84]"
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  Job description
+                  <textarea
+                    value={jobDescription}
+                    onChange={(event) => setJobDescription(event.target.value)}
+                    placeholder="Paste the job description to identify relevant missing keywords."
+                    rows={3}
+                    className="mt-2 min-h-11 w-full resize-y rounded border border-[#DDDDD8] bg-transparent px-3 py-2 text-sm leading-5 placeholder:text-[#8A8A85] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] dark:border-[#232323] dark:placeholder:text-[#777772] dark:focus-visible:ring-[#3DBB84]"
+                  />
+                </label>
               </div>
-            )}
+            </details>
 
-            {/* Skeleton bars */}
-            <div className="w-full max-w-sm space-y-3 mt-2">
-              <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full animate-pulse" />
-              <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full animate-pulse w-4/5" />
-              <div className="h-3 bg-gray-200 dark:bg-gray-800 rounded-full animate-pulse w-3/5" />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Results ───────────────────────────────────────────────── */}
-      {status === 'done' && result && (
-        <div className="space-y-6">
-          {/* Score card */}
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 sm:p-10">
-            <div className="flex flex-col sm:flex-row items-center gap-8">
-              <ScoreGauge score={result.ats_score} />
-
-              <div className="flex-1 text-center sm:text-left">
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                  ATS Compatibility Score
-                </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                  {result.score_reasoning}
-                </p>
-
-                {/* File chip */}
-                {file && (
-                  <div className="inline-flex items-center gap-2 mt-4 px-3 py-1.5 bg-gray-100 dark:bg-gray-800 rounded-lg">
-                    <FileText className="h-3.5 w-3.5 text-gray-400" />
-                    <span className="text-xs text-gray-500 dark:text-gray-400 max-w-[180px] truncate">
-                      {file.name}
-                    </span>
+            {failure && (
+              <section role="alert" className="mt-4 flex flex-col gap-4 rounded border border-[#DDDDD8] bg-white p-4 dark:border-[#232323] dark:bg-[#101010] sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-start gap-3">
+                  <AlertCircle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#1F7A54] dark:text-[#3DBB84]" />
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-semibold">{failure.title}</h2>
+                    <p className="mt-1 text-sm leading-5 text-[#5F5F5B] dark:text-[#9A9A96]">{failure.message}</p>
                   </div>
+                </div>
+                {file && !['UNSUPPORTED_FILE', 'AUTH_REQUIRED'].includes(failure.code) && (
+                  <button
+                    type="button"
+                    onClick={() => handleFile(file)}
+                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-[#1F7A54] px-4 text-sm font-semibold text-[#1F7A54] transition-colors hover:bg-[#F1F8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] focus-visible:ring-offset-2 dark:border-[#3DBB84] dark:text-[#3DBB84] dark:hover:bg-[#0F2A20] dark:focus-visible:ring-[#3DBB84] sm:self-auto"
+                  >
+                    <RotateCcw aria-hidden="true" className="h-4 w-4" /> Try again
+                  </button>
                 )}
+              </section>
+            )}
+          </>
+        )}
+
+        {isLoading && (
+          <section aria-live="polite" aria-label="Analysis progress" className="rounded border border-[#DDDDD8] bg-white p-5 dark:border-[#232323] dark:bg-[#101010] sm:p-7">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <LoaderCircle aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin text-[#1F7A54] dark:text-[#3DBB84] motion-reduce:animate-none" />
+                <div className="min-w-0">
+                  <h2 className="text-base font-semibold">Analyzing your resume</h2>
+                  <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-sm text-[#5F5F5B] dark:text-[#9A9A96]">
+                    <FileText aria-hidden="true" className="h-4 w-4 shrink-0" /> {file?.name}
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={cancelAnalysis}
+                className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-full border border-[#DDDDD8] px-4 text-sm font-medium text-[#5F5F5B] transition-colors hover:bg-[#F5F5F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] dark:border-[#232323] dark:text-[#9A9A96] dark:hover:bg-[#181818] dark:focus-visible:ring-[#3DBB84] sm:self-auto"
+              >
+                <X aria-hidden="true" className="h-4 w-4" /> Cancel
+              </button>
+            </div>
+            <ol className="mt-6 grid gap-3 sm:grid-cols-3">
+              {PROGRESS_STEPS.map((step, index) => {
+                const complete = index < currentStep;
+                const active = index === currentStep;
+                return (
+                  <li key={step.key} className={`flex items-center gap-2 rounded border px-3 py-3 text-sm ${active ? 'border-[#1F7A54] bg-[#F1F8F4] font-semibold text-[#1F7A54] dark:border-[#3DBB84] dark:bg-[#0F2A20] dark:text-[#3DBB84]' : complete ? 'border-[#B8D6C7] text-[#1F7A54] dark:border-[#24533E] dark:text-[#3DBB84]' : 'border-[#DDDDD8] text-[#9A9A96] dark:border-[#232323]'}`}>
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-current">
+                      {complete ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : index + 1}
+                    </span>
+                    {step.label}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )}
+
+        {status === 'done' && result && (
+          <div className="space-y-6">
+            <section aria-label="Analysis summary" className="grid gap-5 rounded border border-[#DDDDD8] bg-white p-5 dark:border-[#232323] dark:bg-[#101010] sm:grid-cols-[180px_1fr] sm:items-center sm:p-7">
+              <ScoreGauge score={result.ats_score} />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#1F7A54] dark:text-[#3DBB84]">Resume analysis</p>
+                <h2 className="mt-2 break-words text-xl font-semibold tracking-tight">{result.score_reasoning}</h2>
+                <p className="mt-3 flex items-center gap-2 break-all text-sm text-[#5F5F5B] dark:text-[#9A9A96]">
+                  <FileText aria-hidden="true" className="h-4 w-4 shrink-0" /> {result.fileName}
+                </p>
+              </div>
+            </section>
+
+            <section aria-labelledby="criteria-title" className="rounded border border-[#DDDDD8] bg-white p-5 dark:border-[#232323] dark:bg-[#101010] sm:p-6">
+              <h2 id="criteria-title" className="mb-5 text-lg font-semibold">Five scoring criteria</h2>
+              {result.criteria.length ? (
+                <div className="space-y-5">
+                  {result.criteria.map((criterion) => (
+                    <article key={criterion.name}>
+                      <div className="mb-2 flex items-start justify-between gap-4">
+                        <h3 className="text-sm font-semibold">{criterion.name}</h3>
+                        <span className="shrink-0 text-sm font-semibold text-[#1F7A54] dark:text-[#3DBB84]">{criterion.points}/2</span>
+                      </div>
+                      <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-[#E8E8E3] dark:bg-[#232323]">
+                        <div className="h-full rounded-full bg-[#1F7A54] dark:bg-[#3DBB84]" style={{ width: `${Math.max(0, Math.min(100, (criterion.points / 2) * 100))}%` }} />
+                      </div>
+                      <p className="text-sm leading-6 text-[#5F5F5B] dark:text-[#9A9A96]">{criterion.reason}</p>
+                      {criterion.evidence && <blockquote className="mt-2 border-l-2 border-[#1F7A54] pl-3 text-xs leading-5 text-[#5F5F5B] dark:border-[#3DBB84] dark:text-[#9A9A96]">“{criterion.evidence}”</blockquote>}
+                    </article>
+                  ))}
+                </div>
+              ) : <p className="text-sm text-[#5F5F5B] dark:text-[#9A9A96]">Detailed criteria are unavailable in this saved report.</p>}
+            </section>
+
+            <section aria-labelledby="fixes-title">
+              <h2 id="fixes-title" className="mb-3 text-lg font-semibold">Fix these first</h2>
+              {result.fixes.length ? (
+                <div className="space-y-3">{result.fixes.map((fix, index) => <FixCard key={`${fix.section}-${index}`} fix={fix} index={index} />)}</div>
+              ) : <p className="rounded border border-[#DDDDD8] bg-white p-4 text-sm text-[#5F5F5B] dark:border-[#232323] dark:bg-[#101010] dark:text-[#9A9A96]">No fixes were included in this report.</p>}
+            </section>
+
+            <section className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded border border-[#DDDDD8] bg-white p-5 dark:border-[#232323] dark:bg-[#101010]">
+                <h2 className="mb-3 text-base font-semibold">Strengths</h2>
+                {result.strengths.length ? (
+                  <ul className="space-y-3">
+                    {result.strengths.map((strength, index) => (
+                      <li key={`${strength.text}-${index}`} className="text-sm leading-6">
+                        <p>{strength.text}</p>
+                        {strength.evidence && <p className="mt-1 text-xs text-[#5F5F5B] dark:text-[#9A9A96]">“{strength.evidence}”</p>}
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="text-sm text-[#5F5F5B] dark:text-[#9A9A96]">Strength details are unavailable in this saved report.</p>}
+              </div>
+              <div className="rounded border border-[#DDDDD8] bg-white p-5 dark:border-[#232323] dark:bg-[#101010]">
+                <h2 className="mb-3 text-base font-semibold">Missing keywords</h2>
+                {result.missingKeywords.length ? (
+                  <ul className="flex flex-wrap gap-2">
+                    {result.missingKeywords.map((keyword) => <li key={keyword} className="rounded-full border border-[#DDDDD8] px-3 py-1 text-xs dark:border-[#232323]">{keyword}</li>)}
+                  </ul>
+                ) : <p className="text-sm text-[#5F5F5B] dark:text-[#9A9A96]">No target-specific keywords were flagged.</p>}
+              </div>
+            </section>
+
+            <div className="flex flex-col items-stretch justify-center gap-3 pt-1 sm:flex-row sm:items-center">
+              <button
+                type="button"
+                onClick={() => navigate('/skill-gap')}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#1F7A54] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#196544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] focus-visible:ring-offset-2 dark:bg-[#3DBB84] dark:text-[#050505] dark:hover:bg-[#34A674] dark:focus-visible:ring-[#3DBB84]"
+              >
+                Check skill gaps <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => generateReportPDF({ ...result, atsScore: result.ats_score, fixes: result.fixes, analyzedAt: result.analyzedAt || new Date() })}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#1F7A54] px-5 py-2.5 text-sm font-semibold text-[#1F7A54] transition-colors hover:bg-[#F1F8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] focus-visible:ring-offset-2 dark:border-[#3DBB84] dark:text-[#3DBB84] dark:hover:bg-[#0F2A20] dark:focus-visible:ring-[#3DBB84]"
+              >
+                <Download aria-hidden="true" className="h-4 w-4" /> Download report
+              </button>
+              <button
+                type="button"
+                onClick={reset}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#DDDDD8] px-5 py-2.5 text-sm font-semibold text-[#5F5F5B] transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] focus-visible:ring-offset-2 dark:border-[#232323] dark:text-[#9A9A96] dark:hover:bg-[#101010] dark:focus-visible:ring-[#3DBB84]"
+              >
+                <RotateCcw aria-hidden="true" className="h-4 w-4" /> Analyze another resume
+              </button>
             </div>
           </div>
-
-          {/* Improvements header */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-[#0A66C2]" />
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                Improvement Areas
-              </h2>
-              <span className="ml-1 text-xs font-medium text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full">
-                {result.improvements?.length || 0}
-              </span>
-            </div>
-          </div>
-
-          {/* Improvement cards */}
-          <div className="space-y-3">
-            {result.improvements?.map((item, i) => (
-              <ImprovementCard key={i} item={item} index={i} />
-            ))}
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <button
-              onClick={() => navigate('/skill-gap')}
-              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 text-sm font-semibold text-white bg-[#0A66C2] rounded-xl hover:bg-[#004182] transition-colors"
-            >
-              Check Skill Gaps
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() =>
-                generateReportPDF({
-                  fileName: file?.name || 'resume',
-                  atsScore: result.ats_score,
-                  scoreReasoning: result.score_reasoning,
-                  improvements: result.improvements,
-                  analyzedAt: new Date(),
-                })
-              }
-              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 text-sm font-semibold text-[#0A66C2] border border-[#0A66C2]/30 rounded-xl hover:bg-[#0A66C2]/5 dark:hover:bg-[#0A66C2]/10 transition-colors"
-            >
-              <Download className="h-4 w-4" />
-              Download Report
-            </button>
-            <button
-              onClick={reset}
-              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 text-sm font-semibold text-[#0A66C2] border border-[#0A66C2]/30 rounded-xl hover:bg-[#0A66C2]/5 dark:hover:bg-[#0A66C2]/10 transition-colors"
-            >
-              <RotateCcw className="h-4 w-4" />
-              Analyze Another Resume
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </main>
   );
 }
