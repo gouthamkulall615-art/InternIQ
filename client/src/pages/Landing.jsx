@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import LandingHeader from '../components/LandingHeader';
 import VideoHero from '../components/VideoHero';
 import CrowdStory from '../components/CrowdStory';
-import RibbonMarquee from '../components/RibbonMarquee';
 import SortingStory from '../components/SortingStory';
 import ToolsRail from '../components/ToolsRail';
+import Ending from '../components/Ending';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Landing() {
@@ -125,21 +125,14 @@ export default function Landing() {
       {/* 3. CROWD STORY */}
       <CrowdStory onCta={() => navigate(ctaTarget)} />
 
-      {/* 4. RIBBON MARQUEE */}
-      <RibbonMarquee
-        className="w-full max-w-full bg-[var(--bg)] text-[var(--text)] border-t border-[var(--border)] relative z-10"
-        items={[
-          'Fix your resume before they see it',
-          'Beat the ATS',
-          'Get shortlisted',
-        ]}
-      />
-
-      {/* 5. SORTING STORY */}
+      {/* 4. SORTING STORY */}
       <SortingStory />
 
-      {/* 6. TOOLS RAIL */}
+      {/* 5. TOOLS RAIL */}
       <ToolsRail />
+
+      {/* 6. ROADMAP, CTA & FOOTER */}
+      <Ending cta={ctaTarget} />
     </div>
   );
 }

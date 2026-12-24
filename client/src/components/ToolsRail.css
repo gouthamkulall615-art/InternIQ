@@ -28,3 +28,15 @@
 @media (max-width: 860px) {
   .tr-panel { grid-template-columns: 1fr; gap: 48px; padding-block: 72px; }
 }
+
+/* Hero palette */
+.tr { background: #050505; color: #F5F5F2; }
+.tr-dark { background: #0F2A20; }
+.tr a, .tr-dark a { background: #3DBB84; color: #050505; }
+.tr-dial svg { stroke: #232323; }
+.tr-dial svg .tr-ring { stroke: #3DBB84; }
+.tr-check li { border-color: #232323; }
+.tr-bar i { background: #3DBB84; }
+.tr-chip { background: #3DBB84; border-color: #3DBB84; color: #050505; }
+.tr-chip.is-missing { color: #F5F5F2; border-color: #F5F5F2; }
+.landing .tr p.tr-paper { background: #F5F5F2; color: #050505; }

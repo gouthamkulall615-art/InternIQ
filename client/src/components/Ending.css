@@ -1,0 +1,34 @@
+.en { overflow: clip; }
+.en-road { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; padding: 140px max(24px, 7vw); background: #000; color: #fff; scroll-margin-top: 64px; }
+.en-road header { position: sticky; top: 160px; align-self: start; }
+.landing .en h2 { margin: 0 0 32px; font-size: clamp(48px, 7vw, 108px); line-height: .98; letter-spacing: -0.055em; }
+.en a { display: inline-block; font-weight: 600; }
+.en-road header a, .en-cta > a { padding: 16px 32px; border-radius: 99px; background: #fff; color: #000; }
+.en-steps { position: relative; list-style: none; margin: 0; padding: 0 0 0 48px; }
+.en-line { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #fff; transform-origin: top; }
+.en-step { min-height: 38vh; }
+.landing .en .en-step h3 { margin: 0 0 12px; font-size: clamp(36px, 5vw, 64px); letter-spacing: -0.04em; }
+.landing .en .en-step p { margin: 0; font-size: 19px; color: #aaa; }
+
+.en-cta { min-height: calc(100vh - 64px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 80px 24px; background: #fff; color: #000; }
+.landing .en .en-cta h2 { max-width: 9ch; font-size: clamp(64px, 13vw, 190px); }
+.en-mask { display: inline-block; overflow: hidden; padding: 0 .1em .08em; vertical-align: top; }
+.en-word { display: inline-block; }
+.en-cta > a { background: #000; color: #fff; }
+
+.en-foot { background: #000; color: #fff; padding: 64px 0 32px; }
+.landing .en .en-mark { margin: 0 0 48px; max-width: none; white-space: nowrap; font-size: 18vw; font-weight: 800; line-height: 1; letter-spacing: -0.06em; }
+.en-foot nav { display: flex; flex-wrap: wrap; gap: 28px; padding: 24px 24px 0; border-top: 1px solid #333; font-size: 14px; }
+.en-foot nav span { margin-right: auto; }
+
+@media (max-width: 860px) {
+  .en-road { grid-template-columns: 1fr; padding-block: 88px; }
+  .en-road header { position: static; }
+  .en-step { min-height: 0; padding-bottom: 56px; }
+}
+
+/* Hero palette */
+.en-road, .en-foot { background: #050505; color: #F5F5F2; }
+.en-line { background: #3DBB84; }
+.en-cta { background: #0F2A20; color: #F5F5F2; }
+.en-road header a, .en-cta > a { background: #3DBB84; color: #050505; }

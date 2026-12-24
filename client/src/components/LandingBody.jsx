@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import './LandingBody.css';
 
 const PATHFORGE = 'https://path-forge-amber.vercel.app/';
 
