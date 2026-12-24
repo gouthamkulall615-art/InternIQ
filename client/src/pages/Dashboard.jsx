@@ -126,12 +126,13 @@ export default function Dashboard() {
         const skillsToLearn = storedSkills ? Number(storedSkills) : null;
 
         const token = localStorage.getItem('token');
-        if (token && atsScore === null) {
+        if (token) {
           try {
             const res = await api.get('/api/analyzer/latest', {
               headers: { Authorization: `Bearer ${token}` },
             });
-            if (res.data?.atsScore !== undefined) atsScore = res.data.atsScore;
+            const latestScore = res.data?.score ?? res.data?.atsScore ?? res.data?.ats_score;
+            if (latestScore !== undefined && latestScore !== null) atsScore = Number(latestScore);
           } catch {
             // Keep the empty state when no previous analysis exists.
           }

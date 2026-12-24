@@ -7,6 +7,7 @@ const resumeAnalysisSchema = new mongoose.Schema({
   pdfLinks: [String],
   targetRole: String,
   jobDescription: String,
+  score: Number,
   atsScore: Number,
   scoreReasoning: String,
   criteria: [

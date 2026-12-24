@@ -1,5 +1,7 @@
-import { analyzeResumeWithGemini, generateCoverLetterWithGemini } from '../services/geminiService.js';
+import { generateCoverLetterWithGemini } from '../services/geminiService.js';
+import { analyzeResume as runResumeAnalysis } from '../services/analyzeResume.js';
 import ResumeAnalysis from '../models/ResumeAnalysis.js';
+import AnalysisUsage from '../models/AnalysisUsage.js';
 
 function safeErrorLog(error, sensitiveValues = []) {
   let message = String(error?.message || 'Unknown analyzer error');
@@ -24,29 +26,60 @@ function isNetworkFailure(error) {
 }
 
 export const analyzeResume = async (req, res) => {
-  const { resumeText, fileName, pdfLinks = [], targetRole = '', jobDescription = '' } = req.body;
+  const resumeText = typeof req.body?.text === 'string' ? req.body.text : req.body?.resumeText;
+  const fileName = req.body?.fileName || 'resume';
+  const pdfLinks = Array.isArray(req.body?.links) ? req.body.links : (Array.isArray(req.body?.pdfLinks) ? req.body.pdfLinks : []);
+  const targetRole = req.body?.role ?? req.body?.targetRole ?? '';
+  const jobDescription = req.body?.jobDescription ?? '';
 
   console.log('[Analyzer] POST /api/analyzer/analyze — request received');
 
-  if (!resumeText || resumeText.trim() === '') {
+  if (typeof resumeText !== 'string' || resumeText.trim() === '') {
     return res.status(400).json({ error: 'No resume text provided.' });
+  }
+  if (resumeText.length > 100_000 || String(jobDescription).length > 50_000) {
+    return res.status(413).json({ code: 'INPUT_TOO_LARGE', error: 'The resume or job description is too long.' });
   }
 
   try {
-    const result = await analyzeResumeWithGemini({ resumeText, pdfLinks, targetRole, jobDescription });
+    const userId = String(req.user.id);
+    const day = new Date().toISOString().slice(0, 10);
+    const dailyLimit = Math.max(1, Number.parseInt(process.env.RESUME_ANALYSIS_DAILY_LIMIT || '10', 10) || 10);
+    try {
+      await AnalysisUsage.findOneAndUpdate(
+        { userId, day },
+        { $setOnInsert: { userId, day, count: 0 } },
+        { upsert: true, new: true }
+      );
+    } catch (usageInitError) {
+      if (usageInitError?.code !== 11000) throw usageInitError;
+    }
+    const usage = await AnalysisUsage.findOneAndUpdate(
+      { userId, day, count: { $lt: dailyLimit } },
+      { $inc: { count: 1 } },
+      { new: true }
+    );
+    if (!usage) {
+      return res.status(429).json({ code: 'DAILY_LIMIT_REACHED', error: `You have reached your daily limit of ${dailyLimit} resume analyses. Try again tomorrow.` });
+    }
+
+    const result = await runResumeAnalysis({ text: resumeText, links: pdfLinks, role: targetRole, jobDescription });
 
     // Persist to MongoDB — upsert so each user has exactly one analysis doc
+    let analysisId;
+    let analyzedAt = new Date();
     try {
-      await ResumeAnalysis.findOneAndUpdate(
-        { userId: req.user.id },
+      const savedAnalysis = await ResumeAnalysis.findOneAndUpdate(
+        { userId },
         {
-          userId: req.user.id,
+          userId,
           fileName: fileName || 'resume',
           extractedText: resumeText,
           pdfLinks,
           targetRole,
           jobDescription,
-          atsScore: result.ats_score,
+          score: result.score,
+          atsScore: result.score,
           scoreReasoning: result.score_reasoning,
           criteria: result.criteria,
           strengths: result.strengths,
@@ -58,13 +91,15 @@ export const analyzeResume = async (req, res) => {
         },
         { upsert: true, new: true }
       );
-      console.log('[Analyzer] Analysis saved to MongoDB for user:', req.user.id);
+      analysisId = String(savedAnalysis._id);
+      analyzedAt = savedAnalysis.analyzedAt || analyzedAt;
+      console.log('[Analyzer] Analysis saved to MongoDB for user:', userId);
     } catch (dbError) {
       // Log but don't fail the request — the user still gets their analysis
       console.error('[Analyzer] MongoDB save error (non-fatal):', dbError.message);
     }
 
-    res.json(result);
+    res.json({ ...result, analysisId, analyzedAt });
   } catch (error) {
     console.error('[Analyzer] Gemini analysis failed:', safeErrorLog(error, [
       resumeText,
@@ -123,14 +158,26 @@ export const getLatestAnalysis = async (req, res) => {
     }
 
     res.json({
+      analysisId: String(analysis._id),
       extractedSkills: analysis.extractedSkills,
       analyzedAt: analysis.analyzedAt,
       fileName: analysis.fileName,
-      atsScore: analysis.atsScore,
+      score: analysis.score ?? analysis.atsScore,
+      atsScore: analysis.score ?? analysis.atsScore,
       score_reasoning: analysis.scoreReasoning,
+      resumeText: analysis.extractedText || '',
+      links: analysis.pdfLinks || [],
+      role: analysis.targetRole || '',
+      jobDescription: analysis.jobDescription || '',
       criteria: analysis.criteria || [],
       strengths: analysis.strengths || [],
-      fixes: analysis.fixes || [],
+      fixes: analysis.fixes?.length ? analysis.fixes : (analysis.improvements || []).map((item) => ({
+        section: item.section || item.area || 'Resume',
+        priority: item.priority || 'Medium',
+        originalLine: item.originalLine || item.issue || '',
+        rewrittenLine: item.rewrittenLine || item.suggestion || '',
+        why: item.why || item.issue || '',
+      })),
       missingKeywords: analysis.missingKeywords || [],
       improvements: analysis.improvements || [],
     });

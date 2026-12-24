@@ -27,7 +27,16 @@ export async function analyzeResume(resumeText, fileName, {
 
     const response = await api.post(
       '/api/analyzer/analyze',
-      { resumeText, fileName, pdfLinks, targetRole, jobDescription },
+      {
+        text: resumeText,
+        resumeText,
+        fileName,
+        links: pdfLinks,
+        pdfLinks,
+        role: targetRole,
+        targetRole,
+        jobDescription,
+      },
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -49,11 +58,12 @@ export async function analyzeResume(resumeText, fileName, {
 
     const messages = {
       AI_BUSY: 'Gemini is busy or rate limited. Wait a moment, then try again.',
+      DAILY_LIMIT_REACHED: error.response?.data?.error || 'You have reached today’s resume analysis limit. Try again tomorrow.',
       INVALID_AI_RESPONSE: 'The analyzer received an invalid AI response. Please try again.',
       NO_CONNECTION: 'Could not connect to the analysis server. Check your connection and try again.',
       ANALYSIS_FAILED: 'Analysis could not be completed. Please try again.',
     };
-    const analysisError = new Error(messages[code] || messages.ANALYSIS_FAILED, { cause: error });
+    const analysisError = new Error(error.response?.data?.error || messages[code] || messages.ANALYSIS_FAILED, { cause: error });
     analysisError.code = code;
     throw analysisError;
   }
