@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
-import { LayoutDashboard, FileSearch, FileSignature, Map, Target, BrainCircuit, Sun, Moon, Menu, X, LogOut, ChevronDown, FileDown } from 'lucide-react';
+import { LayoutDashboard, FileSearch, FileSignature, BrainCircuit, Sun, Moon, Menu, X, LogOut, ChevronDown, FileDown } from 'lucide-react';
 import InstallPrompt from './components/InstallPrompt';
 import UpdatePrompt from './components/UpdatePrompt';
 import Dashboard from './pages/Dashboard';
@@ -45,9 +45,18 @@ function Navbar() {
     { name: 'Resume Analyzer', href: '/resume-analyzer', icon: FileSearch },
     { name: 'Skill Gap', href: '/skill-gap', icon: BrainCircuit },
     { name: 'Cover Letters', href: '/cover-letter', icon: FileSignature },
-    { name: 'Roadmap Provider', href: 'https://path-forge-amber.vercel.app/', icon: Map, external: true },
-    { name: 'App Tracker', href: '#', icon: Target, disabled: true },
   ];
+  const navTokens = theme === 'dark'
+    ? {
+        '--bg': '#050505', '--surface': '#101010', '--surface-muted': '#181818', '--border': '#232323',
+        '--text': '#F5F5F2', '--text-muted': '#9A9A96', '--primary': '#3DBB84', '--primary-hover': '#34A674',
+        '--primary-soft': 'rgba(61, 187, 132, 0.14)', '--on-primary': '#050505',
+      }
+    : {
+        '--bg': '#F5F5F2', '--surface': '#FFFFFF', '--surface-muted': '#EEEEEA', '--border': '#DDDDD8',
+        '--text': '#050505', '--text-muted': '#5F5F5B', '--primary': '#1F7A54', '--primary-hover': '#196544',
+        '--primary-soft': 'rgba(31, 122, 84, 0.10)', '--on-primary': '#FFFFFF',
+      };
 
   // Don't show app navbar on landing page (root / or /landing) or auth pages
   if (
@@ -58,7 +67,7 @@ function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-[var(--surface)]/85 backdrop-blur-md border-b border-[var(--border)] transition-colors duration-200">
+    <header style={navTokens} className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)] transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Left side: hamburger + logo */}
@@ -86,41 +95,14 @@ function Navbar() {
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-1">
             {navigation.map((item) => {
-              const isActive = !item.external && location.pathname === item.href;
-              const classes = `px-3.5 py-1.5 text-sm font-medium rounded-full transition-all duration-150 flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${isActive
-                  ? 'text-[var(--primary)] bg-[var(--primary-soft)] font-semibold shadow-xs'
-                  : item.disabled
-                    ? 'text-[var(--text-muted)] opacity-50 cursor-not-allowed'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-muted)]'
-                }`;
-
-              if (item.external) {
-                return (
-                  <a
-                    key={item.name}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={classes}
-                  >
-                    {item.name}
-                  </a>
-                );
-              }
-
+              const isActive = location.pathname === item.href;
               return (
                 <Link
                   key={item.name}
-                  to={item.disabled ? '#' : item.href}
-                  onClick={(e) => item.disabled && e.preventDefault()}
-                  className={classes}
+                  to={item.href}
+                  className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] ${isActive ? 'bg-[var(--primary-soft)] font-semibold text-[var(--primary)]' : 'text-[var(--text-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)]'}`}
                 >
                   {item.name}
-                  {item.disabled && (
-                    <span className="ml-1.5 text-[9px] uppercase font-bold bg-[var(--surface-muted)] text-[var(--text-muted)] py-0.5 px-1.5 rounded-full align-middle border border-[var(--border)]">
-                      Soon
-                    </span>
-                  )}
                 </Link>
               );
             })}
@@ -132,7 +114,7 @@ function Navbar() {
             <a
               href="/ats-resume-template.pdf"
               download
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-[var(--text)] border border-[var(--border)] rounded-lg hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--surface-muted)] transition-all shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] hover:bg-[var(--surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
             >
               <FileDown className="h-4 w-4" />
               Template
@@ -209,7 +191,7 @@ function Navbar() {
 
       {/* Mobile drawer — glassmorphism slide-in from left */}
       <div
-        className={`fixed inset-0 z-50 md:hidden transition-opacity duration-300 ${mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        className={`fixed inset-0 z-50 md:hidden transition-opacity duration-200 motion-reduce:transition-none ${mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
           }`}
       >
         {/* Backdrop overlay */}
@@ -220,7 +202,8 @@ function Navbar() {
 
         {/* Drawer panel */}
         <div
-          className={`absolute top-0 left-0 h-full w-4/5 max-w-sm bg-[var(--surface)]/95 backdrop-blur-xl border-r border-[var(--border)] shadow-2xl flex flex-col transition-transform duration-300 ease-in-out ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+          style={navTokens}
+          className={`absolute top-0 left-0 h-full w-4/5 max-w-sm border-r border-[var(--border)] bg-[var(--surface)] flex flex-col transition-transform duration-200 ease-in-out motion-reduce:transition-none ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
         >
           {/* Drawer header */}
@@ -240,48 +223,18 @@ function Navbar() {
           {/* Nav items */}
           <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
             {navigation.map((item) => {
-              const isActive = !item.external && location.pathname === item.href;
+              const isActive = location.pathname === item.href;
               const Icon = item.icon;
-              const classes = `flex items-center gap-3 px-3 py-3 text-sm font-medium rounded-xl transition-colors min-h-[44px] ${isActive
-                  ? 'text-[var(--primary)] bg-[var(--primary-soft)] font-semibold'
-                  : item.disabled
-                    ? 'text-[var(--text-muted)] opacity-50 cursor-not-allowed'
-                    : 'text-[var(--text)] hover:bg-[var(--surface-muted)]'
-                }`;
-
-              if (item.external) {
-                return (
-                  <a
-                    key={item.name}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={classes}
-                  >
-                    <Icon className="h-5 w-5" />
-                    {item.name}
-                  </a>
-                );
-              }
 
               return (
                 <Link
                   key={item.name}
-                  to={item.disabled ? '#' : item.href}
-                  onClick={(e) => {
-                    if (item.disabled) e.preventDefault();
-                    else setMobileMenuOpen(false);
-                  }}
-                  className={classes}
+                  to={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex min-h-[44px] items-center gap-3 rounded-full px-3 py-3 text-sm font-medium transition-colors ${isActive ? 'bg-[var(--primary-soft)] font-semibold text-[var(--primary)]' : 'text-[var(--text)] hover:bg-[var(--surface-muted)]'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]`}
                 >
                   <Icon className="h-5 w-5" />
-                  <span className="flex-1">{item.name}</span>
-                  {item.disabled && (
-                    <span className="text-[9px] uppercase font-bold bg-[var(--surface-muted)] text-[var(--text-muted)] py-0.5 px-1.5 rounded-full border border-[var(--border)]">
-                      Soon
-                    </span>
-                  )}
+                  <span>{item.name}</span>
                 </Link>
               );
             })}
