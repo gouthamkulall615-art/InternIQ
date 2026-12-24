@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
-import { LayoutDashboard, FileSearch, FileSignature, BrainCircuit, Sun, Moon, Menu, X, LogOut, ChevronDown, FileDown } from 'lucide-react';
+import { LayoutDashboard, FileSearch, FileSignature, BrainCircuit, FilePlus2, Sun, Moon, Menu, X, LogOut, ChevronDown, FileDown } from 'lucide-react';
 import InstallPrompt from './components/InstallPrompt';
 import UpdatePrompt from './components/UpdatePrompt';
 import Dashboard from './pages/Dashboard';
 import ResumeAnalyzer from './modules/resume-analyzer/ResumeAnalyzer';
 import SkillGapAnalyzer from './modules/skill-gap-analyzer/SkillGapAnalyzer';
 import CoverLetterGenerator from './modules/cover-letter/CoverLetterGenerator';
+import AiResumeBuilder from './pages/AiResumeBuilder';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AuthCallback from './pages/AuthCallback';
@@ -43,6 +44,7 @@ function Navbar() {
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
     { name: 'Resume Analyzer', href: '/resume-analyzer', icon: FileSearch },
+    { name: 'Resume Builder', href: '/resume-builder', icon: FilePlus2 },
     { name: 'Skill Gap', href: '/skill-gap', icon: BrainCircuit },
     { name: 'Cover Letters', href: '/cover-letter', icon: FileSignature },
   ];
@@ -69,7 +71,7 @@ function Navbar() {
   }
 
   return (
-    <header style={navTokens} className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)] transition-colors duration-200">
+    <header style={navTokens} className="app-navbar sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)] transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Left side: hamburger + logo */}
@@ -309,6 +311,7 @@ function Navbar() {
 
 function App() {
   const location = useLocation();
+  const { user, token } = useAuth();
   const showAsciiBackground = ['/login', '/register'].includes(location.pathname);
 
   useEffect(() => {
@@ -316,11 +319,11 @@ function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full max-w-full overflow-x-clip bg-[var(--bg)] text-[var(--text)] transition-colors duration-200">
+    <div className="app-shell relative min-h-screen w-full max-w-full overflow-x-clip bg-[var(--bg)] text-[var(--text)] transition-colors duration-200">
       {showAsciiBackground && <AsciiBackground isFixed={true} />}
       <Navbar />
       <UpdatePrompt />
-      <div className="relative z-10 w-full max-w-full overflow-x-clip">
+      <div className="app-content relative z-10 w-full max-w-full overflow-x-clip">
         <Routes>
           {/* Landing page at root / and explicit /landing */}
           <Route path="/" element={<Landing />} />
@@ -336,6 +339,7 @@ function App() {
 
           {/* Protected routes */}
           <Route path="/resume-analyzer" element={<ProtectedRoute><ResumeAnalyzer /></ProtectedRoute>} />
+          <Route path="/resume-builder" element={<ProtectedRoute><AiResumeBuilder authHeaders={{ Authorization: `Bearer ${token}` }} userId={user?.id || user?._id || 'me'} /></ProtectedRoute>} />
           <Route path="/skill-gap" element={<ProtectedRoute><SkillGapAnalyzer /></ProtectedRoute>} />
           <Route path="/cover-letter" element={<ProtectedRoute><CoverLetterGenerator /></ProtectedRoute>} />
 

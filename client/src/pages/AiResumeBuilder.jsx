@@ -1,0 +1,224 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Download, Sparkles } from 'lucide-react';
+import { API_BASE_URL } from '../lib/axios';
+import './AiResumeBuilder.css';
+
+const EXAMPLE = 'Name, email, phone, links\nCollege, degree, years, CGPA\nSkills you know\nProjects: what you built and with what\nClubs, hackathons, achievements';
+
+function Edit({ as: Tag = 'span', value = '', onSave, ...rest }) {
+  const node = useRef(null);
+  return (
+    <Tag
+      {...rest}
+      ref={node}
+      contentEditable="plaintext-only"
+      suppressContentEditableWarning
+      onBlur={(event) => onSave(event.currentTarget.textContent.trim())}
+    >
+      {value || ''}
+    </Tag>
+  );
+}
+
+function EditableContact({ value, onSave }) {
+  const contactRef = useRef(null);
+  const pieces = String(value || '').split(/(https?:\/\/[^\s|]+|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,})/g);
+  return (
+    <p
+      ref={contactRef}
+      className="ab-contact"
+      contentEditable="plaintext-only"
+      suppressContentEditableWarning
+      onBlur={(event) => onSave(event.currentTarget.textContent.trim())}
+    >
+      {pieces.map((piece, index) => {
+        if (/^https?:\/\//i.test(piece)) return <a key={index} href={piece} target="_blank" rel="noreferrer">{piece}</a>;
+        if (/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(piece)) return <a key={index} href={`mailto:${piece}`}>{piece}</a>;
+        return piece;
+      })}
+    </p>
+  );
+}
+
+function resumeToText(resume) {
+  if (!resume) return '';
+  const lines = [resume.name, resume.contact, resume.summary && `Summary\n${resume.summary}`].filter(Boolean);
+  for (const section of resume.sections || []) {
+    lines.push(section.title);
+    for (const item of section.items || []) {
+      if (item.heading) lines.push(item.heading);
+      if (item.date) lines.push(item.date);
+      for (const bullet of item.bullets || []) lines.push(`• ${bullet}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+export default function AiResumeBuilder({ authHeaders = {}, userId = 'me' }) {
+  const key = `interniq_ai_resume_${userId}`;
+  const navigate = useNavigate();
+  const [data, setData] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [usage, setUsage] = useState({ limit: 10, remaining: 10, appDailyRemaining: null });
+  const [pageWarning, setPageWarning] = useState(false);
+  const contentRef = useRef(null);
+  const { role = '', notes = '', resume, questions = [] } = data;
+
+  useEffect(() => {
+    try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* storage unavailable */ }
+  }, [data, key]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE_URL}/api/resume-builder/usage`, { headers: authHeaders })
+      .then(async (response) => {
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(body.error || 'Could not load AI usage.');
+        return body;
+      })
+      .then((body) => { if (active) setUsage(body); })
+      .catch(() => { if (active) setError('AI usage is temporarily unavailable. Your draft remains editable and printable.'); });
+    return () => { active = false; };
+  }, [authHeaders.Authorization]);
+
+  useEffect(() => {
+    const node = contentRef.current;
+    if (!node) return undefined;
+    const measure = () => setPageWarning(node.getBoundingClientRect().height > (267 * 96 / 25.4));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [resume]);
+
+  const set = (patch) => setData((current) => ({ ...current, ...patch }));
+  const change = (fn) => setData((current) => {
+    if (!current.resume) return current;
+    const next = structuredClone(current.resume);
+    fn(next);
+    return { ...current, resume: next };
+  });
+
+  async function build() {
+    if (resume && !window.confirm('This replaces your edits. Continue?')) return;
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/resume-builder`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({ role, notes }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (body.remaining !== undefined) setUsage((current) => ({ ...current, remaining: body.remaining }));
+        throw new Error(body.error || 'Could not build your resume. Try again.');
+      }
+      set({ resume: body.resume, questions: body.questions || [] });
+      setUsage({ limit: body.limit || 10, remaining: body.remaining ?? 0, appDailyRemaining: body.appDailyRemaining ?? null });
+    } catch (requestError) {
+      setError(requestError.message || 'Could not build your resume. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function download() {
+    if (!resume) return;
+    const originalTitle = document.title;
+    document.title = `${resume.name.trim().replace(/\s+/g, '_')}_Resume`;
+    window.print();
+    document.title = originalTitle;
+  }
+
+  function checkScore() {
+    const text = resumeToText(resume);
+    navigate('/resume-analyzer', {
+      state: {
+        resumeBuilderText: text,
+        resumeBuilderName: `${resume.name.trim().replace(/\s+/g, '_')}_Resume.pdf`,
+      },
+    });
+  }
+
+  function moveProject(sectionIndex, itemIndex, direction) {
+    change((next) => {
+      const items = next.sections[sectionIndex].items;
+      const targetIndex = itemIndex + direction;
+      if (targetIndex < 0 || targetIndex >= items.length) return;
+      [items[itemIndex], items[targetIndex]] = [items[targetIndex], items[itemIndex]];
+    });
+  }
+
+  return (
+    <main className="ab">
+      <aside className="ab-controls">
+        <header>
+          <h1>AI resume builder</h1>
+          <p>Describe your experience, then edit every line in the preview.</p>
+        </header>
+        <label>Target role
+          <input value={role} onChange={(event) => set({ role: event.target.value })} placeholder="Full-stack intern" />
+        </label>
+        <label>Tell us about yourself, in your own words
+          <textarea rows={12} maxLength={6000} value={notes} placeholder={EXAMPLE} onChange={(event) => set({ notes: event.target.value })} />
+        </label>
+        <p className="ab-usage" aria-live="polite">AI builds remaining this week: <strong>{usage.remaining}</strong> of {usage.limit}. {usage.appDailyRemaining === 0 ? 'The app-wide daily AI cap has been reached.' : ''}</p>
+        <button className="ab-main" type="button" onClick={build} disabled={busy || notes.trim().length < 50 || usage.remaining <= 0 || usage.appDailyRemaining === 0}>
+          <Sparkles aria-hidden="true" size={16} /> {busy ? 'Writing your resume…' : resume ? 'Rebuild resume' : 'Build my resume'}
+        </button>
+        {resume && <>
+          <button type="button" onClick={download}><Download aria-hidden="true" size={16} /> Download PDF</button>
+          <button className="ab-score" type="button" onClick={checkScore}>Check my score <ArrowRight aria-hidden="true" size={16} /></button>
+          <p className="ab-print-note">In the print dialog choose <strong>Save as PDF</strong>, paper size <strong>A4</strong>, and turn off <strong>Headers and footers</strong>.</p>
+          {pageWarning && <p className="ab-warning" role="status">This resume may print to two pages. Consider shortening it for a one-page resume.</p>}
+        </>}
+        <p className="ab-error" role="alert">{error}</p>
+        {questions.length > 0 && <section className="ab-questions">
+          <h2>Add these details to make it stronger</h2>
+          <ul>{questions.map((question, index) => <li key={`${index}-${question}`}>{question}</li>)}</ul>
+        </section>}
+        <p className="ab-save-note">Your role, notes and resume edits autosave in this browser for your account.</p>
+      </aside>
+
+      {!resume ? <p className="ab-empty">Your resume will appear here. You can click any line to edit it.</p> : (
+        <article className="ab-sheet" key={JSON.stringify(resume)}>
+          <div className="ab-page-content" ref={contentRef}>
+            <Edit as="h1" value={resume.name} onSave={(value) => change((next) => { next.name = value; })} />
+            <EditableContact value={resume.contact} onSave={(value) => change((next) => { next.contact = value; })} />
+            {resume.summary && <section>
+              <h2>Summary</h2>
+              <Edit as="p" value={resume.summary} onSave={(value) => change((next) => { next.summary = value; })} />
+            </section>}
+            {(resume.sections || []).map((section, sectionIndex) => (
+              <section key={`${section.title}-${sectionIndex}`}>
+                <h2>{section.title}</h2>
+                {(section.items || []).map((item, itemIndex) => (
+                  <div className="ab-item" key={`${sectionIndex}-${itemIndex}`}>
+                    {(item.heading || item.date) && <div className="ab-row">
+                      <Edit as="h3" value={item.heading} onSave={(value) => change((next) => { next.sections[sectionIndex].items[itemIndex].heading = value; })} />
+                      <Edit className="ab-date" value={item.date} onSave={(value) => change((next) => { next.sections[sectionIndex].items[itemIndex].date = value; })} />
+                    </div>}
+                    {section.title === 'Projects' && <div className="ab-reorder"><button type="button" className="ab-screen-only" aria-label="Move project up" disabled={itemIndex === 0} onClick={() => moveProject(sectionIndex, itemIndex, -1)}>Move up</button><button type="button" className="ab-screen-only" aria-label="Move project down" disabled={itemIndex === section.items.length - 1} onClick={() => moveProject(sectionIndex, itemIndex, 1)}>Move down</button></div>}
+                    {item.bullets?.length > 0 && <ul>
+                      {item.bullets.map((bullet, bulletIndex) => <li className="ab-bullet-row" key={bulletIndex}>
+                        <Edit value={bullet} onSave={(value) => change((next) => {
+                          const list = next.sections[sectionIndex].items[itemIndex].bullets;
+                          if (value) list[bulletIndex] = value; else list.splice(bulletIndex, 1);
+                        })} />
+                      </li>)}
+                    </ul>}
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
+        </article>
+      )}
+    </main>
+  );
+}

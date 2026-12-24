@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   AlertCircle,
   Check,
@@ -149,6 +150,7 @@ const PROGRESS_STEPS = [
 ];
 
 export default function ResumeAnalyzer() {
+  const location = useLocation();
   const inputRef = useRef(null);
   const runIdRef = useRef(0);
   const abortRef = useRef(null);
@@ -164,6 +166,32 @@ export default function ResumeAnalyzer() {
   useEffect(() => {
     let active = true;
     const initialRunId = runIdRef.current;
+    const builderText = location.state?.resumeBuilderText;
+    if (typeof builderText === 'string' && builderText.trim()) {
+      const controller = new AbortController();
+      const runId = ++runIdRef.current;
+      abortRef.current = controller;
+      const builderFileName = location.state?.resumeBuilderName || 'Resume_Builder_Draft.pdf';
+      setResumeText(builderText);
+      setFile({ name: builderFileName });
+      setStatus('analyzing');
+      setFailure(null);
+      analyzeResume(builderText, builderFileName, { signal: controller.signal }).then((analysis) => {
+        if (!active || runIdRef.current !== runId) return;
+        setStatus('preparing');
+        const normalized = normalizeResult(analysis, builderFileName);
+        setResult(normalized);
+        try { localStorage.setItem('interniq_ats_score', String(normalized.ats_score)); } catch { /* Storage can be disabled. */ }
+        setStatus('done');
+      }).catch((error) => {
+        if (!active || controller.signal.aborted) return;
+        setFailure(failureFor(error));
+        setStatus('error');
+      }).finally(() => {
+        if (runIdRef.current === runId) abortRef.current = null;
+      });
+      return () => { active = false; controller.abort(); };
+    }
     if (!localStorage.getItem('token')) {
       setStatus('idle');
       return () => { active = false; };
@@ -185,7 +213,7 @@ export default function ResumeAnalyzer() {
       else if (active) setStatus('idle');
     });
     return () => { active = false; };
-  }, []);
+  }, [location.key, location.state]);
 
   const handleFile = useCallback(async (selectedFile) => {
     if (!selectedFile) return;

@@ -179,6 +179,19 @@ const coverLetterModel = genAI.getGenerativeModel({
   },
 });
 
+export async function generateStructuredJsonWithGemini({ systemInstruction, responseSchema, input, temperature = 0.2 }) {
+  if (!process.env.GEMINI_API_KEY) throw new Error('Gemini API key is not configured.');
+  const structuredModel = genAI.getGenerativeModel({
+    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    systemInstruction,
+    generationConfig: { temperature, responseMimeType: 'application/json', responseSchema },
+  });
+  const response = await structuredModel.generateContent({
+    contents: [{ role: 'user', parts: [{ text: JSON.stringify(input) }] }],
+  });
+  return JSON.parse(response.response.text());
+}
+
 function buildCoverLetterPrompt(extractedText, jobDescription, companyName, roleTitle) {
   return `You are an expert career coach writing a tailored cover letter. Using the candidate's resume content below and the job description provided, write a professional, concise cover letter (250-400 words) that:
 - Opens with genuine interest in the specific role${roleTitle ? ` (${roleTitle})` : ''}${companyName ? ` at ${companyName}` : ''}

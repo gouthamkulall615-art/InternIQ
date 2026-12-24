@@ -2,6 +2,8 @@ import './config/env.js';
 import authRoutes from './routes/authRoutes.js';
 import resumeRoutes from './routes/resumeRoutes.js';
 import analyzerRoutes from './routes/analyzerRoutes.js';
+import resumeBuilder from './routes/resumeBuilder.route.js';
+import { protect } from './middleware/auth.js';
 
 import express from "express";
 import cors from "cors";
@@ -51,6 +53,7 @@ app.use(passport.initialize());
 app.use('/api/auth', authRoutes);
 app.use('/api/resumes', resumeRoutes);
 app.use('/api/analyzer', analyzerRoutes);
+app.use('/api/resume-builder', resumeBuilder(protect));
 
 // JSON error handler for malformed payloads or unexpected runtime errors
 app.use((err, _req, res, _next) => {
