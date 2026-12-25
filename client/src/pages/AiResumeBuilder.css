@@ -43,6 +43,7 @@ html.dark .ab {
 .ab button:disabled { opacity: .5; cursor: not-allowed; }
 .ab :focus-visible { outline: 2px solid var(--ab-accent); outline-offset: 3px; }
 .ab .ab-usage, .ab .ab-print-note, .ab .ab-save-note { margin: 0; color: var(--ab-muted); font-size: 12px; line-height: 1.5; }
+.ab .ab-sample-note { margin: -8px 0 0; color: var(--ab-muted); font-size: 12px; line-height: 1.5; }
 .ab .ab-usage strong { color: var(--ab-accent); }
 .ab .ab-print-note { border-left: 2px solid var(--ab-accent); padding-left: 10px; }
 .ab .ab-warning { margin: 0; color: #8a4d00; font-size: 13px; font-weight: 600; line-height: 1.5; }
@@ -91,12 +92,14 @@ html.dark .ab .ab-error { color: #ff9f9f; }
 
 @media (prefers-reduced-motion: reduce) { .ab button { transition: none; } }
 
+@media screen { .ab-sheet [data-sample] { background: #fff1b8; } }
+
 @media print {
-  @page { size: A4; margin: 0; }
+  @page { size: A4; margin: 14mm 15mm; }
   html, body, #root, .app-shell { width: auto !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
   .app-shell > :not(.app-content), .app-navbar, .ab-controls, .ab-empty, .ab-reorder, .ab-screen-only { display: none !important; }
   .app-content { display: contents !important; overflow: visible !important; }
-  body { margin: 0; padding: 14mm 15mm !important; font: 10.5pt/1.35 'Source Sans 3', Arial, sans-serif; color: #111; }
+  body { margin: 0; font: 10.5pt/1.35 'Source Sans 3', Arial, sans-serif; color: #111; }
   .ab { display: block !important; width: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; color: #111 !important; font: inherit !important; }
   .ab-sheet { width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; background: #fff !important; color: #111 !important; font: inherit !important; }
   .ab-page-content { min-height: 0 !important; }

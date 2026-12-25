@@ -3,8 +3,63 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Download, Sparkles } from 'lucide-react';
 import { API_BASE_URL } from '../lib/axios';
 import './AiResumeBuilder.css';
+import sheetCss from './AiResumeBuilder.css?inline';
 
 const EXAMPLE = 'Name, email, phone, links\nCollege, degree, years, CGPA\nSkills you know\nProjects: what you built and with what\nClubs, hackathons, achievements';
+const PLACEHOLDER = /\[[^\]]*\]/;
+const SAMPLE_LINES = {
+  Projects: [
+    'Added [feature] using [technology] so users can [benefit]',
+    'Deployed on [platform] and tested with [number] users',
+    'Solved [problem] by [what you did]',
+  ],
+  Experience: ['Worked on [task] using [tools] at [organisation]'],
+  Achievements: [
+    'Secured [rank] in [competition] among [number] teams',
+    'Solved [number]+ problems on [platform]',
+  ],
+  Activities: ['[Role] at [club], where I [what you did]', 'Attended [workshop] on [topic]'],
+};
+
+function addSampleLines(resume) {
+  for (const [title, lines] of Object.entries(SAMPLE_LINES)) {
+    let section = resume.sections.find((entry) => entry.title === title);
+    if (!section) {
+      if (title === 'Experience') continue;
+      section = { title, items: [{ heading: '', date: '', bullets: [] }] };
+      resume.sections.push(section);
+    }
+
+    for (const item of section.items) {
+      for (const line of lines) {
+        if (item.bullets.length >= 3) break;
+        if (!item.bullets.includes(line)) item.bullets.push(line);
+      }
+    }
+  }
+}
+
+function printableResume(sheet) {
+  const copy = sheet.cloneNode(true);
+  copy.querySelectorAll('[contenteditable]').forEach((element) => {
+    if (!PLACEHOLDER.test(element.textContent)) return;
+    const line = element.closest('li') || element;
+    line.remove();
+  });
+  copy.querySelectorAll('li, p, h3, .ab-row span').forEach((element) => {
+    if (PLACEHOLDER.test(element.textContent)) element.remove();
+  });
+  copy.querySelectorAll('ul').forEach((element) => {
+    if (!element.children.length) element.remove();
+  });
+  copy.querySelectorAll('.ab-item, .ab-row').forEach((element) => {
+    if (!element.textContent.trim()) element.remove();
+  });
+  copy.querySelectorAll('section').forEach((element) => {
+    if (element.children.length < 2) element.remove();
+  });
+  return copy.outerHTML;
+}
 
 function Edit({ as: Tag = 'span', value = '', onSave, ...rest }) {
   const node = useRef(null);
@@ -12,6 +67,7 @@ function Edit({ as: Tag = 'span', value = '', onSave, ...rest }) {
     <Tag
       {...rest}
       ref={node}
+      data-sample={PLACEHOLDER.test(String(value || '')) ? '' : undefined}
       contentEditable="plaintext-only"
       suppressContentEditableWarning
       onBlur={(event) => onSave(event.currentTarget.textContent.trim())}
@@ -129,10 +185,45 @@ export default function AiResumeBuilder({ authHeaders = {}, userId = 'me' }) {
 
   function download() {
     if (!resume) return;
-    const originalTitle = document.title;
-    document.title = `${resume.name.trim().replace(/\s+/g, '_')}_Resume`;
-    window.print();
-    document.title = originalTitle;
+    const sheet = document.querySelector('.ab-sheet');
+    if (!sheet) return;
+
+    const frame = document.createElement('iframe');
+    frame.title = 'Resume PDF print view';
+    frame.style.cssText = 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0';
+    document.body.appendChild(frame);
+
+    const printDocument = frame.contentDocument;
+    if (!printDocument || !frame.contentWindow) {
+      frame.remove();
+      setError('Could not prepare the resume for printing. Please try again.');
+      return;
+    }
+
+    const fileName = `${resume.name.trim().replace(/\s+/g, '_') || 'My'}_Resume`;
+    printDocument.open();
+    printDocument.write(`<!doctype html><html><head><meta charset="utf-8"><style>${sheetCss}</style></head><body>${printableResume(sheet)}</body></html>`);
+    printDocument.close();
+    printDocument.title = fileName;
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      frame.remove();
+    };
+    frame.contentWindow.addEventListener('afterprint', cleanup, { once: true });
+    window.setTimeout(cleanup, 60000);
+
+    window.setTimeout(async () => {
+      if (!frame.isConnected) return;
+      await Promise.race([
+        printDocument.fonts?.ready || Promise.resolve(),
+        new Promise((resolve) => window.setTimeout(resolve, 2000)),
+      ]);
+      frame.contentWindow?.focus();
+      frame.contentWindow?.print();
+    }, 100);
   }
 
   function checkScore() {
@@ -172,6 +263,8 @@ export default function AiResumeBuilder({ authHeaders = {}, userId = 'me' }) {
           <Sparkles aria-hidden="true" size={16} /> {busy ? 'Writing your resume…' : resume ? 'Rebuild resume' : 'Build my resume'}
         </button>
         {resume && <>
+          <button type="button" onClick={() => change(addSampleLines)}>Add sample lines</button>
+          <p className="ab-sample-note">Highlighted lines are samples. Edit them with your real details, or they’ll be left out of the PDF.</p>
           <button type="button" onClick={download}><Download aria-hidden="true" size={16} /> Download PDF</button>
           <button className="ab-score" type="button" onClick={checkScore}>Check my score <ArrowRight aria-hidden="true" size={16} /></button>
           <p className="ab-print-note">In the print dialog choose <strong>Save as PDF</strong>, paper size <strong>A4</strong>, and turn off <strong>Headers and footers</strong>.</p>
