@@ -4,7 +4,7 @@
   --ab-border: #ddddd8;
   --ab-text: #050505;
   --ab-muted: #5f5f5b;
-  --ab-accent: #1f7a54;
+  --ab-accent: #0a66c2;
   --ab-on-accent: #fff;
   display: grid;
   grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
@@ -23,8 +23,8 @@ html.dark .ab {
   --ab-border: #232323;
   --ab-text: #f5f5f2;
   --ab-muted: #9a9a96;
-  --ab-accent: #3dbb84;
-  --ab-on-accent: #050505;
+  --ab-accent: #0a66c2;
+  --ab-on-accent: #fff;
 }
 
 .ab aside { display: flex; min-width: 0; flex-direction: column; gap: 14px; }
@@ -69,7 +69,7 @@ html.dark .ab .ab-error { color: #ff9f9f; }
 .ab-reorder { display: flex; justify-content: flex-end; gap: 6px; margin: 2px 0 4px; }
 .ab-reorder button { min-height: 22px; border: 1px solid var(--ab-border); padding: 0 5px; font-size: 11px; }
 .ab-sheet [contenteditable="plaintext-only"] { border-radius: 2px; outline: 0; }
-.ab-sheet [contenteditable="plaintext-only"]:focus { background: #f5f5f2; box-shadow: 0 0 0 2px #1f7a5430; }
+.ab-sheet [contenteditable="plaintext-only"]:focus { background: #f5f5f2; box-shadow: 0 0 0 2px #0a66c230; }
 .ab-sheet .ab-bullet-row { padding-right: 0; }
 
 @media (max-width: 920px) {

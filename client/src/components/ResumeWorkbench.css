@@ -3,7 +3,7 @@
   --rw-line: #ddddd8;
   --rw-ink: #050505;
   --rw-dim: #5f5f5b;
-  --rw-green: #1f7a54;
+  --rw-green: #0a66c2;
   --rw-on-green: #fff;
   color: var(--rw-ink);
 }
@@ -13,8 +13,8 @@ html.dark .rw {
   --rw-line: #232323;
   --rw-ink: #f5f5f2;
   --rw-dim: #9a9a96;
-  --rw-green: #3dbb84;
-  --rw-on-green: #050505;
+  --rw-green: #0a66c2;
+  --rw-on-green: #fff;
 }
 
 .rw-score { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 20px; background: var(--rw-card); border: 1px solid var(--rw-line); border-radius: 4px; }

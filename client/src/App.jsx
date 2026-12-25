@@ -52,14 +52,14 @@ function Navbar() {
     ? {
         fontFamily: "'Geist', system-ui, sans-serif",
         '--bg': '#050505', '--surface': '#101010', '--surface-muted': '#181818', '--border': '#232323',
-        '--text': '#F5F5F2', '--text-muted': '#9A9A96', '--primary': '#3DBB84', '--primary-hover': '#34A674',
-        '--primary-soft': 'rgba(61, 187, 132, 0.14)', '--on-primary': '#050505',
+        '--text': '#F5F5F2', '--text-muted': '#9A9A96', '--primary': '#0A66C2', '--primary-hover': '#004182',
+        '--primary-soft': 'rgba(10, 102, 194, 0.14)', '--on-primary': '#FFFFFF',
       }
     : {
         fontFamily: "'Geist', system-ui, sans-serif",
         '--bg': '#F5F5F2', '--surface': '#FFFFFF', '--surface-muted': '#EEEEEA', '--border': '#DDDDD8',
-        '--text': '#050505', '--text-muted': '#5F5F5B', '--primary': '#1F7A54', '--primary-hover': '#196544',
-        '--primary-soft': 'rgba(31, 122, 84, 0.10)', '--on-primary': '#FFFFFF',
+        '--text': '#050505', '--text-muted': '#5F5F5B', '--primary': '#0A66C2', '--primary-hover': '#004182',
+        '--primary-soft': 'rgba(10, 102, 194, 0.10)', '--on-primary': '#FFFFFF',
       };
 
   // Don't show app navbar on landing page (root / or /landing) or auth pages

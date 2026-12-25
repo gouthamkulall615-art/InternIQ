@@ -94,7 +94,7 @@ function ScoreGauge({ score }) {
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - value / 10)}
-          className="text-[#1F7A54] dark:text-[#3DBB84]"
+          className="text-[#0A66C2] dark:text-[#0A66C2]"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -114,9 +114,9 @@ function FixCard({ fix, index }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F5F5F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1F7A54] dark:hover:bg-[#181818] dark:focus-visible:ring-[#3DBB84]"
+        className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F5F5F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0A66C2] dark:hover:bg-[#181818] dark:focus-visible:ring-[#0A66C2]"
       >
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#0F2A20] text-xs font-semibold text-[#F5F5F2] dark:bg-[#3DBB84] dark:text-[#050505]">{index + 1}</span>
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#082F5B] text-xs font-semibold text-[#F5F5F2] dark:bg-[#0A66C2] dark:text-white">{index + 1}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{fix.section || 'Resume'}</span>
           {!open && <span className="mt-0.5 block truncate text-xs text-[#5F5F5B] dark:text-[#9A9A96]">{fix.why}</span>}
@@ -131,8 +131,8 @@ function FixCard({ fix, index }) {
               <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#5F5F5B] dark:text-[#9A9A96]">Before</p>
               <p className="break-words text-sm leading-6">{fix.originalLine || fix.issue}</p>
             </div>
-            <div className="min-w-0 rounded border border-[#B8D6C7] bg-[#F1F8F4] p-3 dark:border-[#24533E] dark:bg-[#0F2A20]">
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#1F7A54] dark:text-[#3DBB84]">After</p>
+            <div className="min-w-0 rounded border border-[#BFDBFE] bg-[#EFF6FF] p-3 dark:border-[#1E3A8A] dark:bg-[#082F5B]">
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[#0A66C2] dark:text-[#0A66C2]">After</p>
               <p className="break-words text-sm leading-6">{fix.rewrittenLine || fix.suggestion}</p>
             </div>
           </div>
@@ -322,7 +322,7 @@ export default function ResumeAnalyzer() {
       <div className="mx-auto w-full max-w-4xl">
         <header className="mb-7">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded bg-[#1F7A54] text-white dark:bg-[#3DBB84] dark:text-[#050505]">
+            <span className="grid h-10 w-10 place-items-center rounded bg-[#0A66C2] text-white dark:bg-[#0A66C2] dark:text-white">
               <FileSearch aria-hidden="true" className="h-5 w-5" />
             </span>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Resume Analyzer</h1>
@@ -345,7 +345,7 @@ export default function ResumeAnalyzer() {
                 setDragActive(false);
                 if (event.dataTransfer.files?.[0]) handleFile(event.dataTransfer.files[0]);
               }}
-              className={`rounded border border-dashed bg-white p-6 text-center transition-colors dark:bg-[#101010] sm:p-10 ${dragActive ? 'border-[#1F7A54] bg-[#F1F8F4] dark:border-[#3DBB84] dark:bg-[#0F2A20]' : 'border-[#B9B9B2] dark:border-[#3A3A36]'}`}
+              className={`rounded border border-dashed bg-white p-6 text-center transition-colors dark:bg-[#101010] sm:p-10 ${dragActive ? 'border-[#0A66C2] bg-[#EFF6FF] dark:border-[#0A66C2] dark:bg-[#082F5B]' : 'border-[#B9B9B2] dark:border-[#3A3A36]'}`}
             >
               <input
                 ref={inputRef}
@@ -358,7 +358,7 @@ export default function ResumeAnalyzer() {
                   if (selected) handleFile(selected);
                 }}
               />
-              <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#F1F8F4] text-[#1F7A54] dark:bg-[#0F2A20] dark:text-[#3DBB84]">
+              <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-full bg-[#EFF6FF] text-[#0A66C2] dark:bg-[#082F5B] dark:text-[#0A66C2]">
                 <Upload aria-hidden="true" className="h-5 w-5" />
               </div>
               <h2 className="text-lg font-semibold">Drop your resume here</h2>
@@ -367,7 +367,7 @@ export default function ResumeAnalyzer() {
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
-                className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#1F7A54] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#196544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] focus-visible:ring-offset-2 dark:bg-[#3DBB84] dark:text-[#050505] dark:hover:bg-[#34A674] dark:focus-visible:ring-[#3DBB84]"
+                className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0A66C2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#004182] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] focus-visible:ring-offset-2 dark:bg-[#0A66C2] dark:text-white dark:hover:bg-[#004182] dark:focus-visible:ring-[#0A66C2]"
               >
                 <Upload aria-hidden="true" className="h-4 w-4" /> Choose file
               </button>
@@ -375,7 +375,7 @@ export default function ResumeAnalyzer() {
                 <a
                   href="/ats-resume-template.pdf"
                   download
-                  className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-[#1F7A54] underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] dark:text-[#3DBB84] dark:focus-visible:ring-[#3DBB84]"
+                  className="inline-flex min-h-10 items-center rounded-full px-3 text-sm font-medium text-[#0A66C2] underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] dark:text-[#0A66C2] dark:focus-visible:ring-[#0A66C2]"
                 >
                   <FileDown aria-hidden="true" className="mr-1.5 h-4 w-4" /> Download template
                 </a>
@@ -383,7 +383,7 @@ export default function ResumeAnalyzer() {
             </section>
 
             <details className="mt-4 rounded border border-[#DDDDD8] bg-white dark:border-[#232323] dark:bg-[#101010]">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1F7A54] dark:focus-visible:ring-[#3DBB84]">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0A66C2] dark:focus-visible:ring-[#0A66C2]">
                 Compare with a job (optional)
                 <ChevronDown aria-hidden="true" className="h-4 w-4 text-[#5F5F5B] dark:text-[#9A9A96]" />
               </summary>
@@ -394,7 +394,7 @@ export default function ResumeAnalyzer() {
                     value={targetRole}
                     onChange={(event) => setTargetRole(event.target.value)}
                     placeholder="Frontend engineering intern"
-                    className="mt-2 min-h-11 w-full rounded border border-[#DDDDD8] bg-transparent px-3 text-sm placeholder:text-[#8A8A85] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] dark:border-[#232323] dark:placeholder:text-[#777772] dark:focus-visible:ring-[#3DBB84]"
+                    className="mt-2 min-h-11 w-full rounded border border-[#DDDDD8] bg-transparent px-3 text-sm placeholder:text-[#8A8A85] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] dark:border-[#232323] dark:placeholder:text-[#777772] dark:focus-visible:ring-[#0A66C2]"
                   />
                 </label>
                 <label className="block text-sm font-medium">
@@ -404,7 +404,7 @@ export default function ResumeAnalyzer() {
                     onChange={(event) => setJobDescription(event.target.value)}
                     placeholder="Paste the job description to identify relevant missing keywords."
                     rows={3}
-                    className="mt-2 min-h-11 w-full resize-y rounded border border-[#DDDDD8] bg-transparent px-3 py-2 text-sm leading-5 placeholder:text-[#8A8A85] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] dark:border-[#232323] dark:placeholder:text-[#777772] dark:focus-visible:ring-[#3DBB84]"
+                    className="mt-2 min-h-11 w-full resize-y rounded border border-[#DDDDD8] bg-transparent px-3 py-2 text-sm leading-5 placeholder:text-[#8A8A85] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] dark:border-[#232323] dark:placeholder:text-[#777772] dark:focus-visible:ring-[#0A66C2]"
                   />
                 </label>
               </div>
@@ -413,7 +413,7 @@ export default function ResumeAnalyzer() {
             {failure && (
               <section role="alert" className="mt-4 flex flex-col gap-4 rounded border border-[#DDDDD8] bg-white p-4 dark:border-[#232323] dark:bg-[#101010] sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
-                  <AlertCircle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#1F7A54] dark:text-[#3DBB84]" />
+                  <AlertCircle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#0A66C2] dark:text-[#0A66C2]" />
                   <div className="min-w-0">
                     <h2 className="text-sm font-semibold">{failure.title}</h2>
                     <p className="mt-1 text-sm leading-5 text-[#5F5F5B] dark:text-[#9A9A96]">{failure.message}</p>
@@ -423,7 +423,7 @@ export default function ResumeAnalyzer() {
                   <button
                     type="button"
                     onClick={() => handleFile(file)}
-                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-[#1F7A54] px-4 text-sm font-semibold text-[#1F7A54] transition-colors hover:bg-[#F1F8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] focus-visible:ring-offset-2 dark:border-[#3DBB84] dark:text-[#3DBB84] dark:hover:bg-[#0F2A20] dark:focus-visible:ring-[#3DBB84] sm:self-auto"
+                    className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-full border border-[#0A66C2] px-4 text-sm font-semibold text-[#0A66C2] transition-colors hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] focus-visible:ring-offset-2 dark:border-[#0A66C2] dark:text-[#0A66C2] dark:hover:bg-[#082F5B] dark:focus-visible:ring-[#0A66C2] sm:self-auto"
                   >
                     <RotateCcw aria-hidden="true" className="h-4 w-4" /> Try again
                   </button>
@@ -437,7 +437,7 @@ export default function ResumeAnalyzer() {
           <section aria-live="polite" aria-label="Analysis progress" className="rounded border border-[#DDDDD8] bg-white p-5 dark:border-[#232323] dark:bg-[#101010] sm:p-7">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-3">
-                <LoaderCircle aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin text-[#1F7A54] dark:text-[#3DBB84] motion-reduce:animate-none" />
+                <LoaderCircle aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin text-[#0A66C2] dark:text-[#0A66C2] motion-reduce:animate-none" />
                 <div className="min-w-0">
                   <h2 className="text-base font-semibold">Analyzing your resume</h2>
                   <p className="mt-1 flex min-w-0 items-center gap-1.5 truncate text-sm text-[#5F5F5B] dark:text-[#9A9A96]">
@@ -448,7 +448,7 @@ export default function ResumeAnalyzer() {
               <button
                 type="button"
                 onClick={cancelAnalysis}
-                className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-full border border-[#DDDDD8] px-4 text-sm font-medium text-[#5F5F5B] transition-colors hover:bg-[#F5F5F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] dark:border-[#232323] dark:text-[#9A9A96] dark:hover:bg-[#181818] dark:focus-visible:ring-[#3DBB84] sm:self-auto"
+                className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-full border border-[#DDDDD8] px-4 text-sm font-medium text-[#5F5F5B] transition-colors hover:bg-[#F5F5F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] dark:border-[#232323] dark:text-[#9A9A96] dark:hover:bg-[#181818] dark:focus-visible:ring-[#0A66C2] sm:self-auto"
               >
                 <X aria-hidden="true" className="h-4 w-4" /> Cancel
               </button>
@@ -458,7 +458,7 @@ export default function ResumeAnalyzer() {
                 const complete = index < currentStep;
                 const active = index === currentStep;
                 return (
-                  <li key={step.key} className={`flex items-center gap-2 rounded border px-3 py-3 text-sm ${active ? 'border-[#1F7A54] bg-[#F1F8F4] font-semibold text-[#1F7A54] dark:border-[#3DBB84] dark:bg-[#0F2A20] dark:text-[#3DBB84]' : complete ? 'border-[#B8D6C7] text-[#1F7A54] dark:border-[#24533E] dark:text-[#3DBB84]' : 'border-[#DDDDD8] text-[#9A9A96] dark:border-[#232323]'}`}>
+                  <li key={step.key} className={`flex items-center gap-2 rounded border px-3 py-3 text-sm ${active ? 'border-[#0A66C2] bg-[#EFF6FF] font-semibold text-[#0A66C2] dark:border-[#0A66C2] dark:bg-[#082F5B] dark:text-[#0A66C2]' : complete ? 'border-[#BFDBFE] text-[#0A66C2] dark:border-[#1E3A8A] dark:text-[#0A66C2]' : 'border-[#DDDDD8] text-[#9A9A96] dark:border-[#232323]'}`}>
                     <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-current">
                       {complete ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : index + 1}
                     </span>
