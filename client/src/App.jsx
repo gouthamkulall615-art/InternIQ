@@ -24,6 +24,7 @@ function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   // Lock body scroll when mobile drawer is open
   useEffect(() => {
@@ -40,6 +41,10 @@ function Navbar() {
   const displayName = user?.name || 'User';
   const displayEmail = user?.email || '';
   const displayAvatar = user?.avatar || null;
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [displayAvatar]);
 
   const navigation = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
@@ -144,8 +149,8 @@ function Navbar() {
                   className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   <div className="w-7 h-7 rounded-full bg-[var(--primary)] flex items-center justify-center text-[var(--on-primary)] text-xs font-semibold flex-shrink-0">
-                    {displayAvatar ? (
-                      <img src={displayAvatar} alt="" className="w-full h-full rounded-full object-cover" />
+                    {displayAvatar && !avatarFailed ? (
+                      <img src={displayAvatar} alt="" onError={() => setAvatarFailed(true)} className="w-full h-full rounded-full object-cover" />
                     ) : (
                       displayName?.charAt(0).toUpperCase()
                     )}
@@ -249,8 +254,8 @@ function Navbar() {
               <div className="space-y-2">
                 <div className="flex items-center gap-3 px-3 py-2">
                   <div className="w-8 h-8 rounded-full bg-[var(--primary)] flex items-center justify-center text-[var(--on-primary)] text-sm font-semibold flex-shrink-0">
-                    {displayAvatar ? (
-                      <img src={displayAvatar} alt="" className="w-full h-full rounded-full object-cover" />
+                    {displayAvatar && !avatarFailed ? (
+                      <img src={displayAvatar} alt="" onError={() => setAvatarFailed(true)} className="w-full h-full rounded-full object-cover" />
                     ) : (
                       displayName?.charAt(0).toUpperCase()
                     )}

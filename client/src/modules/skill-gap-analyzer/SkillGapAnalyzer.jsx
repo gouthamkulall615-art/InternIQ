@@ -13,6 +13,22 @@ import {
 import api from '../../lib/axios';
 import roleSkills, { roleGroups } from '../../data/roleSkills';
 
+const PATHFORGE_URL = 'https://path-forge-amber.vercel.app/';
+const PATHFORGE_TRACK_BY_ROLE = {
+  'Frontend Developer': 'frontend',
+  'Backend Developer': 'backend',
+  'Data Analyst': 'datascience',
+  'AI/ML Engineer': 'ml',
+  'Mobile Developer': 'mobile',
+};
+
+function getPathForgeUrl(role, missingSkills) {
+  const track = PATHFORGE_TRACK_BY_ROLE[role];
+  if (!track) return PATHFORGE_URL;
+  const params = new URLSearchParams({ track, missing: missingSkills.join(',') });
+  return `${PATHFORGE_URL}?${params.toString()}`;
+}
+
 // ─── Auth token helper ──────────────────────────────────────────────
 async function getAuthToken() {
   const customToken = localStorage.getItem('token');
@@ -108,13 +124,14 @@ export default function SkillGapAnalyzer() {
     selectedRole && hasAnalysis
       ? matchSkills(userSkills, roleSkills[selectedRole])
       : null;
+  const pathForgeUrl = analysis ? getPathForgeUrl(selectedRole, analysis.missing) : PATHFORGE_URL;
 
   // ─── Loading ────────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10 max-w-4xl mx-auto">
         <div className="flex flex-col items-center justify-center py-20 gap-4">
-          <Loader2 className="h-8 w-8 text-[#0A66C2] animate-spin" />
+          <Loader2 className="h-8 w-8 text-[#1F7A54] dark:text-[#3DBB84] animate-spin" />
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Loading your skill data…
           </p>
@@ -128,8 +145,8 @@ export default function SkillGapAnalyzer() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#0A66C2]/10 dark:bg-[#0A66C2]/15">
-            <BrainCircuit className="h-5 w-5 text-[#0A66C2]" />
+          <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
+            <BrainCircuit className="h-5 w-5 text-[#1F7A54] dark:text-[#3DBB84]" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
             Skill Gap Analyzer
@@ -152,8 +169,8 @@ export default function SkillGapAnalyzer() {
       {/* ── No analysis yet ──────────────────────────────────────── */}
       {!hasAnalysis && !error && (
         <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-10 sm:p-14 text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#0A66C2]/10 dark:bg-[#0A66C2]/15 mb-6">
-            <FileSearch className="h-8 w-8 text-[#0A66C2]" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 mb-6">
+            <FileSearch className="h-8 w-8 text-[#1F7A54] dark:text-[#3DBB84]" />
           </div>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
             Upload your resume first
@@ -164,7 +181,7 @@ export default function SkillGapAnalyzer() {
           </p>
           <Link
             to="/resume-analyzer"
-            className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0A66C2] rounded-xl hover:bg-[#004182] transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#1F7A54] rounded-xl hover:bg-[#196544] transition-colors dark:bg-[#3DBB84] dark:text-[#050505] dark:hover:bg-[#34A674]"
           >
             <FileSearch className="h-4 w-4" />
             Go to Resume Analyzer
@@ -180,7 +197,7 @@ export default function SkillGapAnalyzer() {
           <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 sm:p-8">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-[#0A66C2]" />
+                <CheckCircle2 className="h-5 w-5 text-[#1F7A54] dark:text-[#3DBB84]" />
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                   Your Skills
                 </h2>
@@ -222,7 +239,7 @@ export default function SkillGapAnalyzer() {
             <div className="relative max-w-md">
               <button
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-left transition-colors hover:border-[#0A66C2]/50 dark:hover:border-[#0A66C2]/50"
+                className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-sm text-left transition-colors hover:border-[#1F7A54]/50 dark:hover:border-[#3DBB84]/50"
               >
                 <span
                   className={
@@ -262,7 +279,7 @@ export default function SkillGapAnalyzer() {
                             }}
                             className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
                               selectedRole === role
-                                ? 'text-[#0A66C2] bg-blue-50 dark:bg-[#0A66C2]/10 font-medium'
+                                ? 'text-[#1F7A54] bg-emerald-50 dark:text-[#3DBB84] dark:bg-emerald-900/20 font-medium'
                                 : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'
                             }`}
                           >
@@ -333,7 +350,7 @@ export default function SkillGapAnalyzer() {
                           stroke={
                             analysis.missing.length === 0
                               ? '#22c55e'
-                              : '#0A66C2'
+                              : '#1F7A54'
                           }
                           strokeWidth="6"
                           strokeLinecap="round"
@@ -409,24 +426,14 @@ export default function SkillGapAnalyzer() {
                   </span>
                 </div>
                 {analysis.missing.length > 0 ? (
-                  <div className="flex flex-col items-start gap-5">
-                    <div className="flex flex-wrap gap-2">
-                      {analysis.missing.map((skill) => (
-                        <SkillChip
-                          key={skill}
-                          label={skill}
-                          variant="missing"
-                        />
-                      ))}
-                    </div>
-                    <a
-                      href="https://path-forge-amber.vercel.app/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center justify-center rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 dark:bg-emerald-500 dark:text-gray-950 dark:hover:bg-emerald-400"
-                    >
-                      Learn these on PathForge
-                    </a>
+                  <div className="flex flex-wrap gap-2">
+                    {analysis.missing.map((skill) => (
+                      <SkillChip
+                        key={skill}
+                        label={skill}
+                        variant="missing"
+                      />
+                    ))}
                   </div>
                 ) : (
                   <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium">
@@ -434,6 +441,23 @@ export default function SkillGapAnalyzer() {
                   </p>
                 )}
               </div>
+
+              {analysis.missing.length > 0 && (
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6 dark:border-emerald-900/70 dark:bg-emerald-950/30">
+                  <p className="text-base font-semibold text-gray-900 dark:text-white">
+                    You&apos;re missing {analysis.missing.length} skills for this role
+                  </p>
+                  <a
+                    href={pathForgeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#1F7A54] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#196544] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A54] focus-visible:ring-offset-2 dark:bg-[#3DBB84] dark:text-[#050505] dark:hover:bg-[#34A674] dark:focus-visible:ring-[#3DBB84]"
+                  >
+                    See your roadmap <ArrowRight className="h-4 w-4" />
+                  </a>
+                  <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Powered by PathForge</p>
+                </div>
+              )}
             </div>
           )}
         </div>
