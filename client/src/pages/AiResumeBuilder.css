@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap');
+
 .ab {
   --ab-bg: #f5f5f2;
   --ab-surface: #fff;
@@ -51,19 +53,20 @@ html.dark .ab .ab-error { color: #ff9f9f; }
 .ab .ab-questions h2 { margin: 0 0 8px; font-size: 14px; }
 .ab .ab-questions ul { margin: 0; padding-left: 18px; color: var(--ab-muted); font-size: 12px; line-height: 1.6; }
 .ab-empty { display: grid; min-height: 250px; place-items: center; margin: 0; border: 1px dashed var(--ab-border); border-radius: 4px; padding: 30px 22px; color: var(--ab-muted); text-align: center; font-size: 14px; }
-.ab-sheet { box-sizing: border-box; width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto; border: 1px solid var(--ab-border); border-radius: 4px; padding: 15mm; background: #fff; color: #111; box-shadow: 0 3px 22px #00000012; font: 10.5pt/1.35 Arial, Helvetica, sans-serif; }
+.ab-sheet { box-sizing: border-box; width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto; border: 1px solid var(--ab-border); border-radius: 4px; padding: 15mm; background: #fff; color: #111; box-shadow: 0 3px 22px #00000012; font: 10.5pt/1.35 'Source Sans 3', Arial, sans-serif; }
 .ab-page-content { min-height: 267mm; }
-.ab-sheet h1 { margin: 0; color: #111; font-size: 21pt; line-height: 1.12; text-align: center; }
-.ab-sheet .ab-contact { margin: 5px 0 0; color: #222; text-align: center; overflow-wrap: anywhere; }
+.ab-sheet h1 { margin: 0 0 4px; color: #111; font-size: 22pt; font-weight: 700; line-height: 1.15; text-align: center; }
+.ab-sheet .ab-contact { margin: 0; color: #222; text-align: center; overflow-wrap: anywhere; }
 .ab-sheet .ab-contact a { color: #111; text-decoration: underline; text-underline-offset: 1px; }
-.ab-sheet h2 { margin: 12px 0 5px; border-bottom: 1px solid #222; padding-bottom: 2px; color: #111; font-size: 11.5pt; line-height: 1.2; text-transform: uppercase; }
-.ab-sheet h3 { min-width: 0; margin: 0; color: #111; font-size: 10.5pt; line-height: 1.35; }
-.ab-sheet p { margin: 0; }
+.ab-sheet h2 { margin: 12px 0 6px; border-bottom: 1px solid #111; padding-bottom: 2px; color: #111; font-size: 12pt; font-weight: 700; line-height: 1.2; text-transform: uppercase; }
+.ab-sheet h3 { min-width: 0; margin: 0; color: #111; font-size: 10.5pt; font-weight: 700; line-height: 1.35; }
+.ab-sheet p, .ab-sheet ul { margin: 0; }
+.ab-sheet li { margin: 0; }
 .ab-sheet section { break-inside: auto; }
-.ab-item { position: relative; margin-bottom: 6px; break-inside: avoid; }
-.ab-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.ab-item { position: relative; margin: 0 0 6px; break-inside: avoid; }
+.ab-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0; }
 .ab-date { flex: 0 0 auto; text-align: right; }
-.ab-sheet ul { margin: 3px 0 0; padding-left: 18px; list-style: disc; }
+.ab-sheet ul { padding-left: 18px; list-style: disc; }
 .ab-bullet-row { position: relative; padding-right: 42px; }
 .ab-bullet-row > span[contenteditable] { display: inline; }
 .ab-reorder { display: flex; justify-content: flex-end; gap: 6px; margin: 2px 0 4px; }
@@ -89,17 +92,22 @@ html.dark .ab .ab-error { color: #ff9f9f; }
 @media (prefers-reduced-motion: reduce) { .ab button { transition: none; } }
 
 @media print {
-  @page { size: A4; margin: 15mm; }
+  @page { size: A4; margin: 0; }
   html, body, #root, .app-shell { width: auto !important; height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
   .app-shell > :not(.app-content), .app-navbar, .ab-controls, .ab-empty, .ab-reorder, .ab-screen-only { display: none !important; }
   .app-content { display: contents !important; overflow: visible !important; }
-  .ab { display: block !important; width: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; color: #111 !important; }
-  .ab-sheet { width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; background: #fff !important; color: #111 !important; font: 10.5pt/1.35 Arial, Helvetica, sans-serif !important; }
+  body { margin: 0; padding: 14mm 15mm !important; font: 10.5pt/1.35 'Source Sans 3', Arial, sans-serif; color: #111; }
+  .ab { display: block !important; width: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; color: #111 !important; font: inherit !important; }
+  .ab-sheet { width: auto !important; max-width: none !important; min-height: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; box-shadow: none !important; background: #fff !important; color: #111 !important; font: inherit !important; }
   .ab-page-content { min-height: 0 !important; }
-  .ab-sheet h1, .ab-sheet h2, .ab-sheet h3, .ab-sheet p, .ab-sheet a { color: #111 !important; }
-  .ab-sheet h2 { break-after: avoid; }
-  .ab-row { display: block !important; }
-  .ab-date { display: block; margin-top: 1px; text-align: left; }
+  .ab-sheet h1 { margin: 0 0 4px; color: #111 !important; font-size: 22pt; font-weight: 700; text-align: center; }
+  .ab-sheet h2 { margin: 12px 0 6px; border-bottom: 1px solid #111; padding-bottom: 2px; color: #111 !important; font-size: 12pt; font-weight: 700; break-after: avoid; }
+  .ab-sheet h3 { margin: 0; color: #111 !important; font-size: 10.5pt; font-weight: 700; }
+  .ab-sheet p, .ab-sheet ul { margin: 0; }
+  .ab-sheet li { margin: 0; }
+  .ab-row { display: flex; justify-content: space-between; gap: 16px; margin: 0; }
+  .ab-date { text-align: right; }
+  .ab-sheet [contenteditable]:empty { display: none !important; }
   .ab-item { break-inside: avoid; }
-  .ab-sheet a { text-decoration: underline; }
+  .ab-sheet a { color: #111 !important; text-decoration: underline; }
 }

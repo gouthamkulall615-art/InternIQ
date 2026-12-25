@@ -63,7 +63,7 @@ export default function AiResumeBuilder({ authHeaders = {}, userId = 'me' }) {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [usage, setUsage] = useState({ limit: 10, remaining: 10, appDailyRemaining: null });
+  const [usage, setUsage] = useState({ limit: 10, remaining: 10, appDailyRemaining: null, isAdmin: false });
   const [pageWarning, setPageWarning] = useState(false);
   const contentRef = useRef(null);
   const { role = '', notes = '', resume, questions = [] } = data;
@@ -119,7 +119,7 @@ export default function AiResumeBuilder({ authHeaders = {}, userId = 'me' }) {
         throw new Error(body.error || 'Could not build your resume. Try again.');
       }
       set({ resume: body.resume, questions: body.questions || [] });
-      setUsage({ limit: body.limit || 10, remaining: body.remaining ?? 0, appDailyRemaining: body.appDailyRemaining ?? null });
+      setUsage({ limit: body.limit ?? 10, remaining: body.remaining ?? 0, appDailyRemaining: body.appDailyRemaining ?? null, isAdmin: Boolean(body.isAdmin) });
     } catch (requestError) {
       setError(requestError.message || 'Could not build your resume. Try again.');
     } finally {
@@ -167,8 +167,8 @@ export default function AiResumeBuilder({ authHeaders = {}, userId = 'me' }) {
         <label>Tell us about yourself, in your own words
           <textarea rows={12} maxLength={6000} value={notes} placeholder={EXAMPLE} onChange={(event) => set({ notes: event.target.value })} />
         </label>
-        <p className="ab-usage" aria-live="polite">AI builds remaining this week: <strong>{usage.remaining}</strong> of {usage.limit}. {usage.appDailyRemaining === 0 ? 'The app-wide daily AI cap has been reached.' : ''}</p>
-        <button className="ab-main" type="button" onClick={build} disabled={busy || notes.trim().length < 50 || usage.remaining <= 0 || usage.appDailyRemaining === 0}>
+        <p className="ab-usage" aria-live="polite">{usage.isAdmin ? <>Admin access: <strong>unlimited AI builds</strong>.</> : <>AI builds remaining this week: <strong>{usage.remaining}</strong> of {usage.limit}. {usage.appDailyRemaining === 0 ? 'The app-wide daily AI cap has been reached.' : ''}</>}</p>
+        <button className="ab-main" type="button" onClick={build} disabled={busy || notes.trim().length < 50 || (!usage.isAdmin && (usage.remaining <= 0 || usage.appDailyRemaining === 0))}>
           <Sparkles aria-hidden="true" size={16} /> {busy ? 'Writing your resume…' : resume ? 'Rebuild resume' : 'Build my resume'}
         </button>
         {resume && <>
@@ -190,32 +190,45 @@ export default function AiResumeBuilder({ authHeaders = {}, userId = 'me' }) {
           <div className="ab-page-content" ref={contentRef}>
             <Edit as="h1" value={resume.name} onSave={(value) => change((next) => { next.name = value; })} />
             <EditableContact value={resume.contact} onSave={(value) => change((next) => { next.contact = value; })} />
-            {resume.summary && <section>
+            {resume.summary?.trim() && <section>
               <h2>Summary</h2>
               <Edit as="p" value={resume.summary} onSave={(value) => change((next) => { next.summary = value; })} />
             </section>}
-            {(resume.sections || []).map((section, sectionIndex) => (
-              <section key={`${section.title}-${sectionIndex}`}>
-                <h2>{section.title}</h2>
-                {(section.items || []).map((item, itemIndex) => (
-                  <div className="ab-item" key={`${sectionIndex}-${itemIndex}`}>
-                    {(item.heading || item.date) && <div className="ab-row">
-                      <Edit as="h3" value={item.heading} onSave={(value) => change((next) => { next.sections[sectionIndex].items[itemIndex].heading = value; })} />
-                      <Edit className="ab-date" value={item.date} onSave={(value) => change((next) => { next.sections[sectionIndex].items[itemIndex].date = value; })} />
-                    </div>}
-                    {section.title === 'Projects' && <div className="ab-reorder"><button type="button" className="ab-screen-only" aria-label="Move project up" disabled={itemIndex === 0} onClick={() => moveProject(sectionIndex, itemIndex, -1)}>Move up</button><button type="button" className="ab-screen-only" aria-label="Move project down" disabled={itemIndex === section.items.length - 1} onClick={() => moveProject(sectionIndex, itemIndex, 1)}>Move down</button></div>}
-                    {item.bullets?.length > 0 && <ul>
-                      {item.bullets.map((bullet, bulletIndex) => <li className="ab-bullet-row" key={bulletIndex}>
-                        <Edit value={bullet} onSave={(value) => change((next) => {
-                          const list = next.sections[sectionIndex].items[itemIndex].bullets;
-                          if (value) list[bulletIndex] = value; else list.splice(bulletIndex, 1);
-                        })} />
-                      </li>)}
-                    </ul>}
-                  </div>
-                ))}
-              </section>
-            ))}
+            {(resume.sections || []).map((section, sectionIndex) => {
+              const items = (section.items || []).map((item, itemIndex) => {
+                const originalHeading = String(item.heading || '').trim();
+                const heading = section.title === 'Skills' && originalHeading.toLowerCase() === 'technical skills' ? '' : originalHeading;
+                const date = String(item.date || '').trim();
+                const bullets = (item.bullets || [])
+                  .map((bullet, bulletIndex) => ({ text: String(bullet || '').trim(), bulletIndex }))
+                  .filter((bullet) => bullet.text);
+                return { itemIndex, heading, date, bullets };
+              }).filter((item) => item.heading || item.date || item.bullets.length > 0);
+
+              if (!items.length) return null;
+              return (
+                <section key={`${section.title}-${sectionIndex}`}>
+                  <h2>{section.title}</h2>
+                  {items.map(({ itemIndex, heading, date, bullets }) => (
+                    <div className="ab-item" key={`${sectionIndex}-${itemIndex}`}>
+                      {(heading || date) && <div className="ab-row">
+                        {heading && <Edit as="h3" value={heading} onSave={(value) => change((next) => { next.sections[sectionIndex].items[itemIndex].heading = value; })} />}
+                        {date && <Edit as="span" className="ab-date" value={date} onSave={(value) => change((next) => { next.sections[sectionIndex].items[itemIndex].date = value; })} />}
+                      </div>}
+                      {section.title === 'Projects' && <div className="ab-reorder"><button type="button" className="ab-screen-only" aria-label="Move project up" disabled={itemIndex === 0} onClick={() => moveProject(sectionIndex, itemIndex, -1)}>Move up</button><button type="button" className="ab-screen-only" aria-label="Move project down" disabled={itemIndex === section.items.length - 1} onClick={() => moveProject(sectionIndex, itemIndex, 1)}>Move down</button></div>}
+                      {bullets.length > 0 && <ul>
+                        {bullets.map(({ text, bulletIndex }) => <li className="ab-bullet-row" key={bulletIndex}>
+                          <Edit value={text} onSave={(value) => change((next) => {
+                            const list = next.sections[sectionIndex].items[itemIndex].bullets;
+                            if (value) list[bulletIndex] = value; else list.splice(bulletIndex, 1);
+                          })} />
+                        </li>)}
+                      </ul>}
+                    </div>
+                  ))}
+                </section>
+              );
+            })}
           </div>
         </article>
       )}

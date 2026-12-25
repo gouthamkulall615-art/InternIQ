@@ -4,6 +4,7 @@ import { generateStructuredJsonWithGemini } from '../services/geminiService.js';
 
 const WEEKLY_LIMIT = 10;
 const APP_DAILY_LIMIT = Math.max(1, Number.parseInt(process.env.RESUME_BUILDER_AI_DAILY_CAP || '100', 10) || 100);
+const ADMIN_EMAILS = new Set((process.env.ADMIN_EMAILS || '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean));
 const resumeSchema = {
   type: 'object',
   properties: {
@@ -73,13 +74,22 @@ async function reserve(scope, period, limit) {
   );
 }
 
-async function usageFor(userId) {
+function isAdmin(email) {
+  return typeof email === 'string' && ADMIN_EMAILS.has(email.trim().toLowerCase());
+}
+
+async function usageFor(userId, email) {
+  if (isAdmin(email)) {
+    return { isAdmin: true, limit: null, remaining: null, appDailyRemaining: null };
+  }
+
   const periods = getPeriods();
   const [weekly, daily] = await Promise.all([
     ResumeBuilderAiUsage.findOne({ scope: `user:${userId}`, period: periods.week }).lean(),
     ResumeBuilderAiUsage.findOne({ scope: 'app', period: periods.day }).lean(),
   ]);
   return {
+    isAdmin: false,
     limit: WEEKLY_LIMIT,
     remaining: Math.max(0, WEEKLY_LIMIT - (weekly?.count || 0)),
     appDailyRemaining: Math.max(0, APP_DAILY_LIMIT - (daily?.count || 0)),
@@ -128,7 +138,7 @@ const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req,
 export default function resumeBuilder(auth) {
   const router = express.Router();
   router.get('/usage', auth, asyncRoute(async (req, res) => {
-    res.json(await usageFor(req.user.id));
+    res.json(await usageFor(req.user.id, req.user.email));
   }));
 
   router.post('/', auth, asyncRoute(async (req, res) => {
@@ -136,21 +146,30 @@ export default function resumeBuilder(auth) {
     const notes = typeof req.body?.notes === 'string' ? req.body.notes.trim().slice(0, 6000) : '';
     if (notes.length < 50) return res.status(400).json({ error: 'Add a few more details first.' });
 
+    const admin = isAdmin(req.user.email);
     const userScope = `user:${req.user.id}`;
     const { week, day } = getPeriods();
-    const userUsage = await reserve(userScope, week, WEEKLY_LIMIT);
-    if (!userUsage) return res.status(429).json({ code: 'WEEKLY_LIMIT_REACHED', error: 'You have used all 10 AI resume builds for this week.', ...(await usageFor(req.user.id)) });
+    let reservedUser = false;
+    let reservedApp = false;
+    if (!admin) {
+      const userUsage = await reserve(userScope, week, WEEKLY_LIMIT);
+      if (!userUsage) return res.status(429).json({ code: 'WEEKLY_LIMIT_REACHED', error: 'You have used all 10 AI resume builds for this week.', ...(await usageFor(req.user.id, req.user.email)) });
+      reservedUser = true;
 
-    const appUsage = await reserve('app', day, APP_DAILY_LIMIT);
-    if (!appUsage) {
-      await ResumeBuilderAiUsage.updateOne({ scope: userScope, period: week, count: { $gt: 0 } }, { $inc: { count: -1 } });
-      return res.status(429).json({ code: 'APP_DAILY_LIMIT_REACHED', error: 'The app-wide AI limit has been reached for today. Try again tomorrow.', ...(await usageFor(req.user.id)) });
+      const appUsage = await reserve('app', day, APP_DAILY_LIMIT);
+      if (!appUsage) {
+        await ResumeBuilderAiUsage.updateOne({ scope: userScope, period: week, count: { $gt: 0 } }, { $inc: { count: -1 } });
+        return res.status(429).json({ code: 'APP_DAILY_LIMIT_REACHED', error: 'The app-wide AI limit has been reached for today. Try again tomorrow.', ...(await usageFor(req.user.id, req.user.email)) });
+      }
+      reservedApp = true;
     }
 
     try {
       const output = await generate(role, notes);
-      return res.json({ ...output, ...(await usageFor(req.user.id)) });
+      return res.json({ ...output, ...(await usageFor(req.user.id, req.user.email)) });
     } catch (error) {
+      if (reservedUser) await ResumeBuilderAiUsage.updateOne({ scope: userScope, period: week, count: { $gt: 0 } }, { $inc: { count: -1 } });
+      if (reservedApp) await ResumeBuilderAiUsage.updateOne({ scope: 'app', period: day, count: { $gt: 0 } }, { $inc: { count: -1 } });
       const safeMessage = String(error?.message || 'Unknown Gemini error')
         .split(process.env.GEMINI_API_KEY || '\u0000').join('[REDACTED]')
         .split(notes).join('[REDACTED]');
